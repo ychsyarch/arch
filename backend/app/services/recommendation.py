@@ -29,11 +29,19 @@ def recommend(works: list[Work], needs: MatchRequest) -> list[Recommendation]:
             continue
         if needs.kind and work.work_type != needs.kind:
             continue
-        if needs.floors_min is not None and (work.floors is None or work.floors < needs.floors_min):
+        if needs.floors_min is not None and (
+            work.floors is None or work.floors < needs.floors_min
+        ):
             continue
-        if needs.floors_max is not None and (work.floors is None or work.floors > needs.floors_max):
+        if needs.floors_max is not None and (
+            work.floors is None or work.floors > needs.floors_max
+        ):
             continue
-        if needs.floors_min is not None and needs.floors_max is not None and needs.floors_min > needs.floors_max:
+        if (
+            needs.floors_min is not None
+            and needs.floors_max is not None
+            and needs.floors_min > needs.floors_max
+        ):
             continue
 
         tags = work.preferences or {}
@@ -84,6 +92,11 @@ def recommend(works: list[Work], needs: MatchRequest) -> list[Recommendation]:
 
     ranked = sorted(results, key=lambda row: (-row[0], row[1]))[:3]
     return [
-        Recommendation(work=WorkOut.model_validate(work), score=score, reasons=reasons, matched_conditions=matched)
+        Recommendation(
+            work=WorkOut.model_validate(work),
+            score=score,
+            reasons=reasons,
+            matched_conditions=matched,
+        )
         for score, _code, work, reasons, matched in ranked
     ]

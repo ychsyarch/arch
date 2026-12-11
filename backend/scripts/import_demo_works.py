@@ -14,7 +14,6 @@ from sqlalchemy import select
 from app.database import SessionLocal
 from app.models import Work, WorkProgress
 
-
 DEMO_CODES = ("P001", "P002", "P003", "P004", "P005")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = REPO_ROOT / "data"
@@ -26,7 +25,9 @@ def read_json(path: Path) -> Any:
     except OSError as exc:
         raise ValueError(f"無法讀取 JSON 檔案：{path} ({exc})") from exc
     except json.JSONDecodeError as exc:
-        raise ValueError(f"JSON 格式錯誤：{path}，第 {exc.lineno} 行：{exc.msg}") from exc
+        raise ValueError(
+            f"JSON 格式錯誤：{path}，第 {exc.lineno} 行：{exc.msg}"
+        ) from exc
 
 
 def load_demo_records(data_dir: Path) -> list[dict[str, Any]]:
@@ -75,16 +76,30 @@ def load_demo_records(data_dir: Path) -> list[dict[str, Any]]:
             raise ValueError(f"圖片資料缺少 {code} 或其值不是 JSON 物件。")
 
         required_info = (
-            "對外作品名稱", "縣市", "鄉鎮市區", "建築類型／用途",
-            "委託年份（西元）", "基地面積（㎡）", "地上樓層數", "臥室數",
-            "構造類型", "緯度", "經度", "地圖網址", "作品介紹網址",
+            "對外作品名稱",
+            "縣市",
+            "鄉鎮市區",
+            "建築類型／用途",
+            "委託年份（西元）",
+            "基地面積（㎡）",
+            "地上樓層數",
+            "臥室數",
+            "構造類型",
+            "緯度",
+            "經度",
+            "地圖網址",
+            "作品介紹網址",
         )
         missing_info = [key for key in required_info if key not in info]
         if missing_info:
-            raise ValueError(f"{code} 的作品基本資料缺少欄位：" + "、".join(missing_info))
+            raise ValueError(
+                f"{code} 的作品基本資料缺少欄位：" + "、".join(missing_info)
+            )
 
         image_url = image_record.get("image_url")
-        if not isinstance(image_url, str) or not image_url.startswith(("https://", "http://")):
+        if not isinstance(image_url, str) or not image_url.startswith(
+            ("https://", "http://")
+        ):
             raise ValueError(f"{code} 的圖片 JSON 缺少有效 image_url。")
         progress_name = internal_record.get("進度")
         is_published = internal_record.get("既有公開")
@@ -95,30 +110,32 @@ def load_demo_records(data_dir: Path) -> list[dict[str, Any]]:
         if not isinstance(confirmed, str):
             raise ValueError(f"{code} 缺少字串欄位「資料確認狀態」。")
 
-        normalized.append({
-            "work_code": code,
-            "title": info["對外作品名稱"],
-            "city": info["縣市"],
-            "town": info["鄉鎮市區"],
-            "work_type": info["建築類型／用途"],
-            "completion_year": info["委託年份（西元）"],
-            "area": info["基地面積（㎡）"],
-            "floors": info["地上樓層數"],
-            "bedrooms": info["臥室數"],
-            "structure": info["構造類型"],
-            "latitude": info["緯度"],
-            "longitude": info["經度"],
-            "map_url": info.get("地圖網址"),
-            "detail_url": info.get("作品介紹網址"),
-            "image_url": image_url,
-            "is_published": is_published,
-            # Preserve the source dictionaries and Chinese keys without rewriting.
-            "public_data": copy.deepcopy(info),
-            "preferences": copy.deepcopy(preferences),
-            "internal_data": copy.deepcopy(internal_record),
-            "confirmation_status": confirmed,
-            "progress_name": progress_name,
-        })
+        normalized.append(
+            {
+                "work_code": code,
+                "title": info["對外作品名稱"],
+                "city": info["縣市"],
+                "town": info["鄉鎮市區"],
+                "work_type": info["建築類型／用途"],
+                "completion_year": info["委託年份（西元）"],
+                "area": info["基地面積（㎡）"],
+                "floors": info["地上樓層數"],
+                "bedrooms": info["臥室數"],
+                "structure": info["構造類型"],
+                "latitude": info["緯度"],
+                "longitude": info["經度"],
+                "map_url": info.get("地圖網址"),
+                "detail_url": info.get("作品介紹網址"),
+                "image_url": image_url,
+                "is_published": is_published,
+                # Preserve the source dictionaries and Chinese keys without rewriting.
+                "public_data": copy.deepcopy(info),
+                "preferences": copy.deepcopy(preferences),
+                "internal_data": copy.deepcopy(internal_record),
+                "confirmation_status": confirmed,
+                "progress_name": progress_name,
+            }
+        )
 
     return normalized
 
@@ -139,9 +156,11 @@ def import_records(records: list[dict[str, Any]]) -> None:
     try:
         with session.begin():
             codes = [row["work_code"] for row in records]
-            existing = set(session.scalars(
-                select(Work.work_code).where(Work.work_code.in_(codes))
-            ).all())
+            existing = set(
+                session.scalars(
+                    select(Work.work_code).where(Work.work_code.in_(codes))
+                ).all()
+            )
             if existing:
                 raise ValueError(
                     "資料庫已有相同 work_code，為避免覆蓋而停止："
@@ -149,16 +168,20 @@ def import_records(records: list[dict[str, Any]]) -> None:
                 )
 
             for row in records:
-                work_values = {key: value for key, value in row.items() if key != "progress_name"}
+                work_values = {
+                    key: value for key, value in row.items() if key != "progress_name"
+                }
                 work = Work(**work_values)
                 session.add(work)
-                session.add(WorkProgress(
-                    work=work,
-                    name=row["progress_name"],
-                    is_public=row["is_published"],
-                    content=None,
-                    progress_date=None,
-                ))
+                session.add(
+                    WorkProgress(
+                        work=work,
+                        name=row["progress_name"],
+                        is_public=row["is_published"],
+                        content=None,
+                        progress_date=None,
+                    )
+                )
         print(f"匯入完成：{len(records)} 筆作品，{len(records)} 筆進度紀錄。")
     except Exception:
         session.rollback()
@@ -172,11 +195,20 @@ def parse_args() -> argparse.Namespace:
         description="匯入獨立 Demo P001～P005。預設只預覽，需 --commit 才寫入。"
     )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--dry-run", dest="commit", action="store_false", help="只驗證並預覽（預設）")
-    mode.add_argument("--commit", dest="commit", action="store_true", help="將五筆作品及進度紀錄寫入 DATABASE_URL")
+    mode.add_argument(
+        "--dry-run", dest="commit", action="store_false", help="只驗證並預覽（預設）"
+    )
+    mode.add_argument(
+        "--commit",
+        dest="commit",
+        action="store_true",
+        help="將五筆作品及進度紀錄寫入 .env 設定的 MySQL",
+    )
     parser.set_defaults(commit=False)
     parser.add_argument(
-        "--data-dir", type=Path, default=DEFAULT_DATA_DIR,
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
         help=f"三份 Demo JSON 所在資料夾（預設：{DEFAULT_DATA_DIR}）",
     )
     return parser.parse_args()
