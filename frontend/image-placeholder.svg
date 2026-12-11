@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">作品照片暫無</title>
+  <desc id="desc">中性灰色建築線稿佔位圖</desc>
+  <rect width="800" height="500" fill="#eae6df"/>
+  <g fill="none" stroke="#8a877f" stroke-width="8" stroke-linejoin="round">
+    <path d="M220 385V190l180-90 180 90v195z"/>
+    <path d="M280 385V245h95v140M430 225h90v75h-90zM430 325h90v60h-90zM180 385h440"/>
+  </g>
+  <text x="400" y="455" fill="#666" font-family="sans-serif" font-size="24" text-anchor="middle">作品照片暫無</text>
+</svg>

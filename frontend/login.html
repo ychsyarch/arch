@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>內部系統登入 | YCH & SY Arch.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <header>
+    <a href="index.html" class="brand">YCH & SY Arch.</a>
+    <nav aria-label="主要導覽">
+      <a href="index.html">作品</a><a href="matching.html">需求配對</a><a href="login.html" class="active">登入</a>
+    </nav>
+  </header>
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="en-sub">STUDIO ACCESS</div>
+      <p class="login-kicker">YCH &amp; SY ARCHITECTS</p>
+      <h1 id="loginTitle">事務所系統登入</h1>
+      <p class="login-intro">以事務所帳號登入，依帳號權限進入相應工作空間。</p>
+      <form id="loginForm">
+        <div class="form-group"><label class="group-label" for="usernameInput">帳號</label><input type="text" id="usernameInput" name="username" autocomplete="username" required /></div>
+        <div class="form-group"><label class="group-label" for="passwordInput">密碼</label><input type="password" id="passwordInput" name="password" autocomplete="current-password" required /></div>
+        <p id="loginFeedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+        <button type="submit" class="btn-primary login-submit">登入工作空間 <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-security-note">登入由 FastAPI 驗證。工作階段使用 HttpOnly Cookie 與 CSRF 保護，角色由伺服器判定。</p>
+    </section>
+    <aside class="login-aside"><span class="en-sub">A PLACE FOR GOOD WORK</span><p>每一個作品，都從理解生活開始。</p></aside>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>

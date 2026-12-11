@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f7f3" />
+  <title>YCH &amp; SY Arch. — 建築作品</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="reference-home">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand"><span>YCH &amp; SY Arch.</span><small>Architecture</small></a>
+      <nav aria-label="主要導覽">
+        <a class="active" href="index.html">作品</a>
+        <a href="matching.html">需求配對</a>
+      </nav>
+      <a id="workspaceLink" class="header-workspace" href="login.html">員工登入</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="ref-hero">
+      <div class="ref-hero__inner">
+        <div class="ref-hero__copy">
+          <p class="eyebrow">YCH &amp; SY Architecture · Taiwan</p>
+          <h1>讓生活的想望，<br />落在合適的基地上。</h1>
+          <p class="ref-hero__description">我們以住宅為核心，從基地的風、光與街道紋理出發，為每一個家庭找到剛好的尺度。從作品裡，看見相似的生活條件與不同的解答。</p>
+          <div class="ref-actions">
+            <a class="ref-button ref-button--dark" href="matching.html">用需求尋找作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <a class="ref-button ref-button--outline" href="#works">瀏覽全部作品</a>
+          </div>
+          <dl class="ref-stats"><div><dt>Works</dt><dd id="workCount">—</dd></div><div><dt>Cities</dt><dd id="cityCount">—</dd></div><div><dt>Years</dt><dd id="yearRange">—</dd></div></dl>
+        </div>
+        <figure class="ref-featured"><a id="featuredLink" href="#works" aria-label="瀏覽精選作品"><div id="featuredMedia" class="ref-featured__media"><p class="loading-state">正在載入作品…</p></div></a><figcaption id="featuredCaption">YCH &amp; SY Arch. · Selected work</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="ref-approach" aria-labelledby="approach-heading">
+      <div class="ref-section-inner">
+        <div class="ref-section-heading"><div><p class="eyebrow">Approach</p><h2 id="approach-heading">從基地開始的三件事</h2></div><p>每一個作品都留下完整的基地條件與生活需求，你可以依自己的情況，找到最接近的參考案例。</p></div>
+        <div class="ref-approach-grid">
+          <article><span>01</span><h3>基地觀察</h3><p>風向、日照、鄰棟視線與街道尺度，決定建築如何站上基地。</p></article>
+          <article><span>02</span><h3>生活提案</h3><p>從家庭成員、日常動線到收納習慣，把需求轉譯成空間關係。</p></article>
+          <article><span>03</span><h3>細部實踐</h3><p>材料、構造與光線的收邊，讓圖面上的想法成為可長住的日常。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="works" class="ref-works" aria-labelledby="works-heading">
+      <div class="ref-works__heading"><div><p class="eyebrow">Selected works</p><h2 id="works-heading">作品</h2></div><div class="ref-search-wrap"><label class="ref-search"><span class="sr-only">以關鍵字搜尋作品</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="homeSearch" type="search" placeholder="搜尋作品名稱、編號或地點" /></label><p id="homeResultCount" aria-live="polite"></p></div></div>
+      <div id="homeTypeFilters" class="ref-filter-chips" aria-label="依建築類型篩選"></div>
+      <div id="publicProjects" class="ref-work-grid" aria-live="polite"><p class="loading-state" role="status">正在載入公開作品…</p></div>
+    </section>
+
+    <section class="ref-matching-cta"><div><p class="eyebrow">Matching</p><h2>不確定從哪裡開始？<br />用你的生活條件，找出相近的作品。</h2></div><div><a class="ref-button ref-button--light" href="matching.html">開始需求配對 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a><p>選擇縣市、類型、樓層與空間需求，取得後端推薦結果。</p></div></section>
+  </main>
+
+  <div id="publicCompareTray" class="ref-compare-tray" hidden><div class="ref-compare-tray__inner"><span class="eyebrow">比較</span><div id="publicCompareItems" class="ref-compare-items"></div><div class="ref-compare-actions"><button id="clearPublicCompare" type="button" class="text-button">清除</button><button id="openPublicCompare" type="button" class="ref-button ref-button--dark" disabled>比較所選</button></div></div></div>
+  <dialog id="publicCompareDialog" class="ref-dialog"><div class="ref-dialog__head"><div><p class="eyebrow">Project comparison</p><h2>作品比較</h2></div><button id="closePublicCompare" class="ref-dialog__close" type="button" aria-label="關閉">×</button></div><div id="publicCompareContent"></div></dialog>
+
+  <footer class="ref-footer"><div><p class="ref-footer__brand">YCH &amp; SY Arch.</p><p class="ref-footer__note">以住宅為核心，從基地條件與生活需求出發，尋找合適的空間提案。</p></div><div><p class="eyebrow">Studio</p><p>宜蘭縣宜蘭市</p><p>週一至週五 09:00–18:00</p></div><div><p class="eyebrow">Note</p><p>作品資料以系統公開內容為準。</p><p>© 2026 YCH &amp; SY Arch.</p></div></footer>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/venv/
+backend/.venv/
+venv/
+.venv/
+# secrets and local databases
+.env
+.env.*
+!backend/.env.example
+*.db
+*.sqlite
+*.sqlite3
+# tools
+.vscode/

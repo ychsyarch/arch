@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>員工案例查詢 | YCH & SY Arch.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="staff-page">
+  <header class="workspace-header" aria-label="員工工作區導覽"></header>
+  <main class="container internal-container">
+    <section class="page-title-block internal-hero"><div><div class="en-sub">STAFF WORKSPACE</div><h1>作品工作區</h1><p>搜尋案例、瀏覽內部作品資料並比較最多四件作品。</p></div><span class="internal-mark">STAFF / ARCHIVE</span></section>
+    <section class="staff-filter-panel" aria-labelledby="staffSearchTitle">
+      <div class="section-heading"><div><div class="en-sub">REFINE THE ARCHIVE</div><h2 id="staffSearchTitle">搜尋案例</h2></div><p>條件可組合使用</p></div>
+      <div class="staff-filters workspace-filters">
+        <div><label class="group-label" for="staffKeyword">搜尋案例</label><input type="search" id="staffKeyword" placeholder="作品名稱、編號、地點或空間特色" /></div>
+        <div><label class="group-label" for="staffSort">排序</label><select id="staffSort"><option value="code">作品編號</option><option value="title">作品名稱</option><option value="year-desc">年份新到舊</option></select></div>
+        <div class="staff-search-action"><button id="staffSearchBtn" class="btn-primary" type="button">搜尋案例 <span aria-hidden="true">→</span></button></div>
+      </div>
+    </section>
+    <section class="staff-results-section" aria-labelledby="staffResultsTitle"><div class="section-heading"><div><div class="en-sub">PROJECT RECORDS</div><h2 id="staffResultsTitle">案例列表</h2></div><p id="staffResultCount">— 件作品</p></div><div id="staffResultsGrid" class="ref-work-grid workspace-work-grid" aria-live="polite"><p class="loading-state">正在載入案例…</p></div></section>
+    <div id="staffCompareTray" class="ref-compare-tray" hidden><div class="ref-compare-tray__inner"><span class="eyebrow">員工作品比較</span><span id="staffCompareCount">已選取 0 件作品</span><div id="staffCompareItems" class="ref-compare-items"></div><div class="ref-compare-actions"><button type="button" class="text-button" id="staffCompareClear">清除</button><button type="button" class="ref-button ref-button--dark" id="staffCompareOpen" disabled>比較所選</button></div></div></div>
+    <section class="staff-submissions" aria-labelledby="staffSubmissionTitle"><div class="section-heading"><div><div class="en-sub">SUBMISSIONS</div><h2 id="staffSubmissionTitle">我的新增作品審核</h2></div></div><div id="staffSubmissionList" aria-live="polite"><p class="loading-state">正在載入審核狀態…</p></div></section>
+  </main>
+  
+  <dialog id="staffCompareDialog" class="ref-dialog" aria-labelledby="staffCompareTitle"><div class="ref-dialog__head"><div><p class="eyebrow">PROJECT COMPARISON</p><h2 id="staffCompareTitle">作品比較</h2></div><button id="staffCompareDialogClose" type="button" class="ref-dialog__close" data-close-staff-compare aria-label="關閉">×</button></div><div id="staffCompareDialogContent"></div></dialog>
+  <dialog id="staffWorkDetailDialog" class="ref-dialog" aria-labelledby="staffWorkDetailTitle"><div class="ref-dialog__head"><div><p class="eyebrow">PROJECT RECORD</p><h2 id="staffWorkDetailTitle">作品詳細資料</h2></div><button id="staffWorkDetailClose" type="button" class="ref-dialog__close" aria-label="關閉作品詳細資料">×</button></div><div id="staffWorkDetailContent" class="review-detail"></div></dialog>
+  <script src="main.js"></script>
+</body>
+</html>

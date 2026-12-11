@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>需求配對 | YCH & SY Arch.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="matching-page-body">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand"><span>YCH &amp; SY Arch.</span><small>Architecture</small></a>
+      <nav aria-label="主要導覽">
+        <a href="index.html">作品</a>
+        <a href="matching.html" class="active" aria-current="page">需求配對</a>
+      </nav>
+      <a id="workspaceLink" class="header-workspace" href="login.html">員工登入</a>
+    </div>
+  </header>
+
+  <main class="container matching-page">
+    <a class="matching-home-link" href="index.html"><span aria-hidden="true">←</span> 返回首頁</a>
+    <div class="page-title-block match-page-intro">
+      <div class="en-sub">REQUIREMENT MATCHING | YCH &amp; SY ARCH.</div>
+      <h1>用生活條件，找到相似的作品</h1>
+      <p>選擇家庭成員、空間配置與環境偏好，系統會從已公開作品中整理推薦結果，作為初步討論與設計參考。</p>
+    </div>
+
+    <div class="match-layout">
+      <!-- 左側：1. 設定需求條件 -->
+      <section class="filter-panel match-filter-panel" aria-labelledby="match-conditions-title">
+        <div class="match-panel-heading">
+          <div class="en-sub">YOUR CONDITIONS</div>
+          <h2 id="match-conditions-title">設定需求條件</h2>
+      <p>選擇住宅條件與偏好，推薦結果會依條件即時更新。</p>
+        </div>
+
+        <form id="matchForm">
+          <div class="form-group condition-group"><label class="group-label" for="matchCity">縣市</label><select id="matchCity"><option value="">不限縣市</option></select></div>
+          <div class="form-group condition-group"><label class="group-label" for="matchTown">鄉鎮市區</label><select id="matchTown" disabled><option value="">不限鄉鎮</option></select></div>
+          <div class="form-group condition-group condition-group--type">
+            <label class="group-label">建築類型（必要條件）*</label>
+            <div class="checkbox-grid">
+              <label><input type="radio" name="type" value="獨棟住宅" checked /> 獨棟住宅</label>
+              <label><input type="radio" name="type" value="連棟住宅" /> 連棟住宅</label>
+              <label><input type="radio" name="type" value="農舍" /> 農舍</label>
+              <label><input type="radio" name="type" value="不限" /> 不限類型</label>
+            </div>
+          </div>
+
+          <div class="match-extra-filters">
+            <div class="form-group condition-group"><label class="group-label" for="matchArea">基地面積</label><select id="matchArea"><option value="">不限面積</option><option value="1">小於 1,200 ㎡</option><option value="2">1,200–未滿 2,000 ㎡</option><option value="3">2,000 ㎡以上</option></select></div>
+            <div class="form-group condition-group"><label class="group-label" for="matchFloors">地上樓層</label><select id="matchFloors"><option value="">不限樓層</option><option value="1">1 層</option><option value="2">2 層</option><option value="3">3 層</option><option value="4">4 層</option><option value="5">5 層</option><option value="6+">6 層以上</option></select></div>
+            <div class="form-group condition-group"><label class="group-label" for="matchStyle">外觀風格</label><select id="matchStyle"><option value="">不限風格</option></select></div>
+          </div>
+
+          <div class="form-group condition-group">
+            <label class="group-label">家庭成員規模</label>
+            <select id="familySelect">
+              <option value="個人">個人</option>
+              <option value="夫妻生活">夫妻生活</option>
+              <option value="親子家庭">親子家庭</option>
+              <option value="退休生活">退休生活</option>
+              <option value="三代同堂">三代同堂</option>
+              <option value="三代同住（6人以上）">三代同住（6人以上）</option>
+              <option value="核心家庭（3-5人）">核心家庭（3-5人）</option>
+              <option value="不限" selected>不限</option>
+            </select>
+          </div>
+
+          <div class="form-group condition-group">
+            <label class="group-label">空間配置需求（符合項目會加分）</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="space" value="庭院" /> 庭院</label>
+              <label><input type="checkbox" name="space" value="停車空間" /> 停車空間</label>
+              <label><input type="checkbox" name="space" value="露臺" /> 露臺</label>
+              <label><input type="checkbox" name="space" value="神明廳" /> 神明廳</label>
+            </div>
+          </div>
+
+          <div class="form-group condition-group">
+            <label class="group-label">偏好條件（權重加分項）</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="feature" value="採光佳" /> 採光佳</label>
+              <label><input type="checkbox" name="feature" value="通風良好" /> 通風良好</label>
+              <label><input type="checkbox" name="feature" value="視野開闊" /> 視野開闊</label>
+              <label><input type="checkbox" name="feature" value="室內外連結" /> 室內外連結</label>
+            </div>
+          </div>
+
+          <div class="match-actions">
+            <button type="submit" class="btn-primary">開始配對 <span aria-hidden="true">↗</span></button>
+            <button type="button" id="clearMatchBtn" class="btn-secondary">恢復預設條件</button>
+          </div>
+          <p class="match-form-note">返回作品詳情後，已選條件會保留在此瀏覽器分頁。</p>
+        </form>
+      </section>
+
+      <!-- 右側：2. 配對結果 -->
+      <section class="match-results" aria-labelledby="matching-results-heading">
+        <div class="page-title-block match-results-heading">
+          <div>
+            <div class="en-sub">RECOMMENDED WORKS</div>
+            <h2 id="matching-results-heading">最接近的作品</h2>
+          </div>
+          <span id="resultSummary" class="result-summary" aria-live="polite">正在取得推薦…</span>
+        </div>
+
+        <p id="selectedConditions" class="selected-conditions" aria-live="polite"></p>
+        <div id="matchResultsContainer" class="match-results-list" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

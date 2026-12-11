@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>作品編輯 | YCH & SY Arch.</title><link rel="stylesheet" href="style.css" /></head>
+<body class="edit-page">
+  <header class="workspace-header" aria-label="工作區導覽"></header>
+  <main class="container edit-container">
+    <div class="page-title-block internal-hero"><div><div class="en-sub">PROJECT EDITOR</div><h1 id="editPageTitle">新增建築作品</h1><p>編輯內容會透過管理員 API 儲存至作品資料。請以來源紀錄為準，未確認資訊請留白。</p></div></div>
+    <form id="projectEditForm" class="edit-form">
+      <section class="edit-section"><div class="section-heading"><div><div class="en-sub">01 / IDENTIFICATION</div><h2>作品識別</h2></div></div><div class="edit-fields edit-fields--two">
+        <div class="form-group"><label class="group-label" for="editId">作品編號 *</label><input type="text" id="editId" placeholder="例如：P050" required /></div>
+        <div class="form-group"><label class="group-label" for="editTitle">作品標題 *</label><input type="text" id="editTitle" placeholder="作品正式名稱" required /></div>
+      </div></section>
+      <section class="edit-section"><div class="section-heading"><div><div class="en-sub">02 / PROJECT DATA</div><h2>基本資料</h2></div></div><div class="edit-fields edit-fields--three">
+        <div class="form-group"><label class="group-label" for="editType">建築類型</label><select id="editType"><option value="">未提供</option><option value="獨棟住宅">獨棟住宅</option><option value="連棟住宅">連棟住宅</option><option value="連棟透天">連棟透天</option><option value="農舍">農舍</option></select></div>
+        <div class="form-group"><label class="group-label" for="editFloors">地上樓層數</label><input type="number" id="editFloors" min="0" step="1" /></div>
+        <div class="form-group"><label class="group-label" for="editStructure">構造</label><select id="editStructure"><option value="">未提供</option><option value="RC">RC</option><option value="鋼構">鋼構</option><option value="SRC">SRC</option><option value="木構">木構</option></select></div>
+        <div class="form-group"><label class="group-label" for="editAreaSqm">基地面積（㎡）</label><input type="number" id="editAreaSqm" min="0" step="0.01" /></div>
+        <div class="form-group"><label class="group-label" for="editAreaPing">面積參考（坪）</label><input type="number" id="editAreaPing" min="0" step="0.01" aria-describedby="areaPingNote" /><small id="areaPingNote">由平方公尺換算顯示；API 儲存平方公尺。</small></div>
+        <div class="form-group"><label class="group-label" for="editCompletionYear">委託年份（西元）</label><input type="number" id="editCompletionYear" min="1900" max="2200" step="1" /></div>
+        <div class="form-group"><label class="group-label" for="editBedrooms">臥室數</label><input type="number" id="editBedrooms" min="0" step="1" /></div>
+        <div class="form-group"><label class="group-label" for="editFamilyCount">預計使用人數</label><input type="number" id="editFamilyCount" min="0" step="1" /></div>
+        <div class="form-group"><label class="group-label" for="editCity">縣市</label><input type="text" id="editCity" /></div>
+        <div class="form-group"><label class="group-label" for="editTown">鄉鎮市區</label><input type="text" id="editTown" /></div>
+        <div class="form-group"><label class="group-label" for="editDuration">預估工期（月）</label><input type="number" id="editDuration" min="0" step="1" disabled aria-describedby="durationNote" /><small id="durationNote">目前 API 沒有工期欄位，尚不支援儲存此值。</small></div>
+        <div class="form-group"><label class="group-label" for="editConfirmation">資料確認狀態</label><input type="text" id="editConfirmation" /></div>
+      </div></section>
+      <section class="edit-section"><div class="section-heading"><div><div class="en-sub">03 / PUBLIC PRESENTATION</div><h2>公開作品內容</h2></div></div>
+        <div class="form-group"><label class="group-label" for="editSummary">作品簡介</label><textarea id="editSummary" rows="5" placeholder="填入來源資料中的作品介紹"></textarea></div>
+        <div class="edit-fields edit-fields--two"><div class="form-group"><label class="group-label" for="editImageUrl">作品圖片網址</label><input type="url" id="editImageUrl" /></div><div class="form-group"><label class="group-label" for="editDetailUrl">作品介紹網址</label><input type="url" id="editDetailUrl" /></div><div class="form-group"><label class="group-label" for="editMapUrl">地圖網址</label><input type="url" id="editMapUrl" /></div><div class="form-group"><label class="group-label" for="editIsPublic">公開狀態</label><label class="switch-control"><input type="checkbox" id="editIsPublic" /><span class="switch-track" aria-hidden="true"></span><span data-switch-label>未公開</span></label></div></div>
+      </section>
+      <section class="edit-section"><div class="section-heading"><div><div class="en-sub">04 / REQUIREMENTS</div><h2>家庭與空間偏好</h2></div></div>
+        <p class="edit-help">每個偏好保留「有／無／未記錄」三種來源狀態。空白代表保留 JSON 中原有值；偏好以正式中文欄位名稱存入 API。</p>
+        <div class="preference-editor">
+          <fieldset><legend>使用成員</legend><div class="edit-fields edit-fields--two">
+            <label>個人<select name="editFamily" data-preference-key="使用成員：個人"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>夫妻生活<select name="editFamily" data-preference-key="使用成員：夫妻生活"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>親子家庭<select name="editFamily" data-preference-key="使用成員：親子家庭"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>三代同堂<select name="editFamily" data-preference-key="使用成員：三代同堂"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>退休生活<select name="editFamily" data-preference-key="使用成員：退休生活"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+          </div></fieldset>
+          <fieldset><legend>空間使用</legend><div class="edit-fields edit-fields--two">
+            <label>停車空間<select name="editSpace" data-preference-key="空間使用：停車空間"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>神明廳<select name="editSpace" data-preference-key="空間使用：神明廳"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>1 樓店面<select name="editSpace" data-preference-key="空間使用：1樓店面"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>庭院<select name="editSpace" data-preference-key="空間使用：庭院"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>露臺<select name="editSpace" data-preference-key="空間使用：露臺"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+          </div></fieldset>
+          <fieldset><legend>空間品質</legend><div class="edit-fields edit-fields--two">
+            <label>採光<select name="editFeature" data-preference-key="空間品質：採光"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>通風<select name="editFeature" data-preference-key="空間品質：通風"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>隱私<select name="editFeature" data-preference-key="空間品質：隱私"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>景觀視野<select name="editFeature" data-preference-key="空間品質：景觀視野"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+            <label>室內外連結<select name="editFeature" data-preference-key="空間品質：室內外連結"><option value="">保留原值</option><option>有</option><option>無</option><option>未記錄</option></select></label>
+          </div></fieldset>
+          <div class="form-group"><label class="group-label" for="editStylePreference">外觀風格</label><input id="editStylePreference" data-preference-key="外觀風格" placeholder="依來源資料填寫" /></div>
+        </div>
+        <details class="json-advanced"><summary>檢視／編輯完整需求 JSON</summary><textarea id="editPreferences" rows="10" spellcheck="false" placeholder="{}"></textarea></details>
+      </section>
+      <section class="edit-section"><div class="section-heading"><div><div class="en-sub">05 / SOURCE DATA</div><h2>原始資料</h2></div></div><p class="edit-help">完整公開資料及內部資料會以 JSON 原樣保存；欄位錯誤會阻止送出。</p>
+        <div class="form-group"><label class="group-label" for="editInternalData">內部資料 JSON</label><textarea id="editInternalData" rows="6" spellcheck="false" placeholder="{}"></textarea></div>
+        <div class="form-group"><label class="group-label" for="editPublicData">公開資料 JSON（完整來源資料）</label><textarea id="editPublicData" rows="10" spellcheck="false" placeholder="{}"></textarea></div>
+      </section>
+      <p id="editFeedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+      <div class="edit-actions"><a href="admin.html" class="btn-secondary">取消返回</a><button type="submit" class="btn-primary">儲存作品資料 <span aria-hidden="true">→</span></button></div>
+    </form>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>
