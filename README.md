@@ -47,9 +47,7 @@ python main.py
 
 ### 既有 MySQL 作品與圖片
 
-若 MySQL 使用既有的 `works`（`work_id`、`display_name`、`work_details` 等欄位）及 `work_images` 表，公開作品列表、詳情、推薦與比較 API 會直接讀取這些資料，不會改讀 `data/` 展示圖片或自動匯入 demo 資料。API 只列出 `works.is_public=1` 的作品，並選擇標記為公開封面的圖片，依 `s3_bucket`、`s3_key` 和 `S3_PUBLIC_URL_TEMPLATE` 組成圖片網址；S3 物件必須允許公開讀取。
-
-此相容讀取路徑不代表舊作品表已支援員工/管理員作品 CRUD；管理寫入仍使用應用程式 ORM schema，對既有資料庫啟用寫入或調整作品 schema 前，需先另行規劃遷移。
+若 MySQL 使用既有的 `works`（`work_id`、`display_name`、`work_details` 等欄位）及 `work_images` 表，公開作品 API 會直接讀取既有資料。啟用 `AUTO_MIGRATE=true` 後，revision `0003_legacy_catalog_workspaces` 會保留並映射既有作品資料、封面網址及作品編號，補上應用程式欄位，並建立作品進度與審核表，讓員工工作區、管理工作區及新增作品流程可使用 ORM；`0004_legacy_workspace_insert_compat` 讓舊欄位可供新 ORM 作品寫入。遷移會將 `works` 主鍵改為新增的數字 `id`，原 `work_id` 保留為唯一欄位，並在 `work_images` 加入數字關聯。**首次執行前務必先備份資料庫，並先在 debug 副本驗證**。S3 圖片網址依 `S3_PUBLIC_URL_TEMPLATE` 組成；物件須可供網站讀取。
 
 原始推薦規則已依 `backend/original/works_database.py` 移植：基地面積區間 +2、樓層相同 +2／差一層 +1、風格 +1、使用成員 +3、每項空間品質 +2；依分數高到低與作品編號排序，回傳前三筆。原始 `case_tools.py` 的天數估算仍保存在客戶 CLI 原始程式；正式 API 尚未完全移植該套估算，需以完整正式欄位映射後加入服務。
 

@@ -101,9 +101,19 @@ sudo systemctl status ych-api --no-pager
 curl -fsS http://127.0.0.1:8000/api/health
 ```
 
-`AUTO_MIGRATE=true` 會在啟動時執行 Alembic migrations。web01、web02 必須連到同一個 MySQL；程式使用 MySQL `GET_LOCK` 序列化 migration，仍應先備份資料庫，並逐台部署、確認健康後再更新另一台。
+`AUTO_MIGRATE=true` 會在啟動時執行 Alembic migrations。若資料庫還是舊式 `works(work_id, display_name, work_details, ...)`，revision `0003_legacy_catalog_workspaces` 會保留並映射既有資料，將數字 `id` 設為主鍵、保留 `work_id` 唯一並建立數字圖片關聯，另建立工作區所需的進度／審核表；`0004_legacy_workspace_insert_compat` 讓舊欄位不會阻擋 ORM 新增作品。**先備份資料庫，並在 debug 副本成功驗證再部署正式 DB。** web01、web02 必須連到同一個 MySQL；程式使用 MySQL `GET_LOCK` 序列化 migration，仍應逐台部署、確認健康後再更新另一台。
 
-## 5. 設定 Nginx 與 ALB
+## 5. 建立初始管理員與員工帳號
+
+等至少一台 API 已成功啟動並完成 migration 後，**只在 web01 執行一次**（兩台共用同一個 MySQL，不能各建立一次）。此指令會互動式詢問帳號、Email 和密碼；密碼至少 12 個字元，輸入時不會顯示：
+
+```bash
+sudo -u ych -H bash -c 'cd /opt/ych/app/backend && .venv/bin/python -m scripts.create_admin'
+```
+
+完成後到 `https://<正式網域>/login.html` 用該管理員帳號登入，在管理後台的「使用者管理」分頁建立員工帳號；選擇「員工」角色並設定至少 12 字元的初始密碼。帳號存於共用 MySQL，不需要在 web02 重建。
+
+## 6. 設定 Nginx 與 ALB
 
 在兩台建立 Nginx site：
 
@@ -124,7 +134,7 @@ curl -fsS http://127.0.0.1/api/health
 
 將 web01、web02 都註冊至 ALB target group，等待兩台健康檢查成功後，再將正式網域指向 ALB。部署新版本時兩台使用相同 commit，先更新一台並確認 target healthy，再更新另一台。
 
-## 6. 故障排查
+## 7. 故障排查
 
 ```bash
 sudo journalctl -u ych-api -n 100 --no-pager
