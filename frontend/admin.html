@@ -105,7 +105,7 @@
         <div id="adminCompareTray" class="ref-compare-tray" hidden>
           <div class="ref-compare-tray__inner">
             <span class="eyebrow">管理端作品比較</span
-            ><span id="adminCompareCount">已選取 0 件作品</span>
+            >
             <div id="adminCompareItems" class="ref-compare-items"></div>
             <div class="ref-compare-actions">
               <button type="button" class="text-button" id="adminCompareClear">
@@ -116,32 +116,11 @@
                 id="adminCompareOpen"
                 disabled
               >
-                比較所選
+                比較所選（0）
               </button>
             </div>
           </div>
         </div>
-        <section
-          id="adminPanelProgress"
-          class="admin-progress-section"
-          aria-labelledby="adminProgressTitle"
-        >
-          <div class="section-heading">
-            <div>
-              <div class="en-sub">PROJECT TIMELINE</div>
-              <h2 id="adminProgressTitle">作品進度</h2>
-            </div>
-          </div>
-          <div class="admin-progress-toolbar">
-            <label class="group-label" for="adminProgressWork">選擇作品</label
-            ><select id="adminProgressWork">
-              <option value="">先載入作品清單</option>
-            </select>
-          </div>
-          <div id="adminProgressPanel">
-            <p class="empty-state">選擇作品以檢視或維護進度。</p>
-          </div>
-        </section>
       </section>
       <section
         id="adminPanelUsers"
@@ -226,7 +205,7 @@
         hidden
       >
         <section class="admin-review-banner" aria-live="polite">
-          <div>
+          <div class="section-heading">
             <div class="en-sub">REVIEW QUEUE</div>
             <h2>
               待審核新增作品
@@ -238,7 +217,11 @@
             重新整理
           </button>
         </section>
-        <section id="adminReviewList" class="admin-review-list" aria-live="polite">
+        <section
+          id="adminReviewList"
+          class="admin-review-list"
+          aria-live="polite"
+        >
           <p class="loading-state">正在載入待審核作品…</p>
         </section>
       </section>

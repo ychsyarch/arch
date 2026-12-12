@@ -26,6 +26,7 @@ from .schemas import (
     StaffProgressPatch,
     StaffWorkOut,
     UserCreate,
+    WorkDeleteIn,
     UserOut,
     UserPatch,
     WorkIn,
@@ -754,10 +755,13 @@ def patch_alias(
 @app.delete("/api/admin/works/{work_id}", status_code=204)
 def admin_delete(
     work_id: int,
+    data: WorkDeleteIn,
     db: Session = Depends(get_db),
     user: User = Depends(require_admin),
     csrf=Depends(require_csrf),
 ):
+    if not verify_password(data.current_password, user.password_hash):
+        raise HTTPException(403, "Current account password is incorrect")
     w = db.get(Work, work_id)
     if not w:
         raise HTTPException(404, "Work not found")
@@ -776,7 +780,7 @@ def delete_alias(
     user: User = Depends(require_admin),
     csrf=Depends(require_csrf),
 ):
-    return admin_delete(work_id, db, user, csrf)
+    return admin_delete(work_id, data, db, user, csrf)
 
 
 @app.patch("/api/admin/works/{work_id}/visibility", response_model=StaffWorkOut)

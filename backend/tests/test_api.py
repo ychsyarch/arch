@@ -508,7 +508,81 @@ def test_admin_work_crud_visibility_and_csrf(client):
         == 200
     )
     assert client.get(f"/api/works/{work_id}").status_code == 404
-    assert client.delete(f"/api/admin/works/{work_id}", headers=h).status_code == 204
+    assert client.delete(
+        f"/api/admin/works/{work_id}",
+        headers=h,
+        json={"current_password": ADMIN_PASSWORD},
+    ).status_code == 204
+
+
+def test_admin_delete_work_requires_current_password_and_cascades_only_target(client):
+    from app.models import WorkReview
+
+    login(client)
+    h = write_headers(client)
+    with SessionLocal() as db:
+        target = Work(
+            work_code="DEL1", title="Delete target", is_published=False,
+            public_data={}, preferences={}, internal_data={},
+        )
+        other = Work(
+            work_code="KEEP1", title="Keep target", is_published=False,
+            public_data={}, preferences={}, internal_data={},
+        )
+        db.add_all([target, other])
+        db.flush()
+        target_id, other_id = target.id, other.id
+        db.add_all([
+            WorkProgress(work_id=target_id, name="Target progress"),
+            WorkProgress(work_id=other_id, name="Keep progress"),
+            WorkReview(work_id=target_id, submitted_by_name="staff", status="returned"),
+        ])
+        db.commit()
+
+    wrong = client.delete(
+        f"/api/admin/works/{target_id}", headers=h,
+        json={"current_password": "wrong-password"},
+    )
+    assert wrong.status_code == 403
+    with SessionLocal() as db:
+        assert db.get(Work, target_id) is not None
+        assert db.query(WorkProgress).filter_by(work_id=target_id).count() == 1
+        assert db.query(WorkReview).filter_by(work_id=target_id).count() == 1
+
+    deleted = client.delete(
+        f"/api/admin/works/{target_id}", headers=h,
+        json={"current_password": ADMIN_PASSWORD},
+    )
+    assert deleted.status_code == 204
+    with SessionLocal() as db:
+        assert db.get(Work, target_id) is None
+        assert db.query(WorkProgress).filter_by(work_id=target_id).count() == 0
+        assert db.query(WorkReview).filter_by(work_id=target_id).count() == 0
+        assert db.get(Work, other_id) is not None
+        assert db.query(WorkProgress).filter_by(work_id=other_id).count() == 1
+
+
+def test_admin_delete_work_rejects_staff_missing_csrf_and_missing_work(client):
+    payload = {"current_password": STAFF_PASSWORD}
+    login(client, username="staff", password=STAFF_PASSWORD)
+    assert client.delete(
+        "/api/admin/works/1", headers=write_headers(client), json=payload
+    ).status_code == 403
+    client.post("/api/auth/logout", headers=write_headers(client))
+
+    login(client)
+    assert client.delete(
+        "/api/admin/works/1", headers={"origin": ORIGIN}, json=payload
+    ).status_code == 403
+    h = write_headers(client)
+    assert client.delete(
+        "/api/admin/works/9999", headers=h,
+        json={"current_password": ADMIN_PASSWORD},
+    ).status_code == 404
+    client.post("/api/auth/logout", headers=h)
+    assert client.delete(
+        "/api/admin/works/1", json={"current_password": ADMIN_PASSWORD}
+    ).status_code == 401
 
 
 def test_admin_progress_crud_and_staff_permissions(client):
@@ -602,7 +676,7 @@ def test_all_admin_routes_reject_anonymous_requests(client):
         ("POST", "/api/admin/works", {"work_code": "Z", "title": "Z"}),
         ("PUT", "/api/admin/works/1", {"work_code": "A1", "title": "X"}),
         ("PATCH", "/api/admin/works/1", {"title": "X"}),
-        ("DELETE", "/api/admin/works/1", None),
+        ("DELETE", "/api/admin/works/1", {"current_password": ADMIN_PASSWORD}),
         ("PATCH", "/api/admin/works/1/visibility?is_published=false", None),
         ("GET", "/api/admin/works/1/progress", None),
         ("PATCH", "/api/admin/works/1/progress", {"name": "X"}),

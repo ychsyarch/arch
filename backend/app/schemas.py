@@ -34,6 +34,10 @@ class PasswordChange(BaseModel):
     new_password: str = Field(min_length=12, max_length=128)
 
 
+class WorkDeleteIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+
+
 class WorkIn(BaseModel):
     work_code: str = Field(min_length=1, max_length=64)
     title: str = Field(min_length=1, max_length=255)

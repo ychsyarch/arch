@@ -373,9 +373,9 @@ function compareTable(works) {
 function workspaceCard(w, selected, isAdmin) {
   const area = [w.city, w.town].filter(Boolean).join("");
   const management = isAdmin
-    ? `<button class="ref-button ref-button--outline" type="button" data-admin-detail="${w.id}">完整資料</button><a class="ref-button ref-button--outline" href="edit.html?id=${w.id}">編輯作品</a><label class="switch-control"><input type="checkbox" data-work-publish="${w.id}" ${w.is_published ? "checked" : ""}><span class="switch-track" aria-hidden="true"></span><span data-switch-label>${w.is_published ? "公開" : "未公開"}</span></label>`
+    ? `<button class="ref-button ref-button--outline" type="button" data-admin-detail="${w.id}">完整資料</button><a class="ref-button ref-button--outline" href="edit.html?id=${w.id}">編輯作品</a><label class="switch-control"><input type="checkbox" data-work-publish="${w.id}" ${w.is_published ? "checked" : ""}><span class="switch-track" aria-hidden="true"></span><span data-switch-label>${w.is_published ? "公開" : "未公開"}</span></label><button class="ref-button ref-button--outline danger-action" type="button" data-admin-delete-work="${w.id}">刪除</button>`
     : `<span>${esc(w.confirmation_status || "確認狀態未記錄")}</span>`;
-  return `<article class="result-card workspace-result-card"><div class="result-card__rank"><span class="rank-num">${esc(w.work_code)}</span><span class="status-pill ${w.is_published ? "status-pill--public" : "status-pill--internal"}">${w.is_published ? "公開" : "內部"}</span></div><div class="result-card__image-link"><img class="result-card__image" src="${esc(workCoverUrl(w))}" alt="${esc(w.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='image-placeholder.svg'"></div><div class="result-card__content"><p class="result-card__eyebrow">${esc(w.work_code)}${w.completion_year ? ` · ${esc(w.completion_year)}` : ""}</p><h3>${esc(w.title)}</h3><p class="result-card__meta">${esc(area || "地點未提供")}${area && w.work_type ? " · " : ""}${esc(w.work_type || "類型未記錄")}</p><p class="result-card__reasons">${esc(w.public_data?.summary || w.public_data?.["公開簡介"] || "")}</p><div class="workspace-card-meta">${management}</div><div class="workspace-card-actions"><button class="btn-secondary workspace-compare-toggle ${selected ? "is-selected" : ""}" type="button" data-workspace-compare="${w.id}" aria-pressed="${selected}" aria-label="${selected ? "從比較移除" : "將作品加入比較"}：${esc(w.title)}">${selected ? "已加入比較" : "加入比較"}</button></div></div></article>`;
+  return `<article class="result-card workspace-result-card${isAdmin ? " admin-work-card" : ""}"><div class="result-card__rank"><span class="rank-num">${esc(w.work_code)}</span><span class="status-pill ${w.is_published ? "status-pill--public" : "status-pill--internal"}">${w.is_published ? "公開" : "內部"}</span></div><div class="result-card__image-link"><img class="result-card__image" src="${esc(workCoverUrl(w))}" alt="${esc(w.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='image-placeholder.svg'"></div><div class="result-card__content"><p class="result-card__eyebrow">${esc(w.work_code)}${w.completion_year ? ` · ${esc(w.completion_year)}` : ""}</p><h3>${esc(w.title)}</h3><p class="result-card__meta">${esc(area || "地點未提供")}${area && w.work_type ? " · " : ""}${esc(w.work_type || "類型未記錄")}</p><p class="result-card__reasons">${esc(w.public_data?.summary || w.public_data?.["公開簡介"] || "")}</p><div class="workspace-card-meta">${management}</div><div class="workspace-card-actions"><button class="btn-secondary workspace-compare-toggle ${selected ? "is-selected" : ""}" type="button" data-workspace-compare="${w.id}" aria-pressed="${selected}" aria-label="${selected ? "從比較移除" : "加入比較"}：${esc(w.title)}" title="${selected ? "從比較移除" : "加入比較"}：${esc(w.title)}">${isAdmin ? "＋" : selected ? "已加入比較" : "加入比較"}</button></div></div></article>`;
 }
 async function openHomeCompare() {
   const ids = readCompare();
@@ -1124,6 +1124,99 @@ async function requireRole(role) {
     return null;
   }
 }
+async function initProgressManager(select, panel, works, role) {
+  const isAdmin = role === "admin";
+  select.innerHTML =
+    '<option value="">選擇作品</option>' +
+    works
+      .map((work) => `<option value="${work.id}">${esc(work.work_code)} · ${esc(work.title)}</option>`)
+      .join("");
+
+  const load = async (workId) => {
+    if (!workId) {
+      panel.innerHTML = '<p class="empty-state">選擇作品以檢視或維護進度。</p>';
+      return;
+    }
+    panel.innerHTML = '<p class="loading-state">正在載入進度…</p>';
+    try {
+      const rows = await api(
+        isAdmin
+          ? `/admin/works/${workId}/progress`
+          : `/staff/works/${workId}/progress`,
+      );
+      const visibilityInput = (row) => isAdmin
+        ? `<label class="switch-control"><input data-field="is_public" type="checkbox" ${row.is_public ? "checked" : ""}><span class="switch-track" aria-hidden="true"></span><span data-switch-label>${row.is_public ? "公開" : "內部"}</span></label>`
+        : "";
+      const visibilityCreate = isAdmin
+        ? '<label class="switch-control"><input type="checkbox" name="is_public" /><span class="switch-track" aria-hidden="true"></span><span data-switch-label>內部</span></label>'
+        : "";
+      panel.innerHTML = `<form class="progress-editor" id="progressCreateForm"><h3>新增進度紀錄</h3><div class="edit-fields edit-fields--three"><label>進度名稱<input name="name" maxlength="120" required /></label><label>日期<input name="progress_date" placeholder="YYYY-MM-DD" /></label>${visibilityCreate}</div><label>進度說明<textarea name="content" rows="3"></textarea></label><button class="btn-primary" type="submit">新增進度</button></form><div class="progress-list">${rows.length ? rows.map((row) => `<article class="progress-entry admin-progress-entry" data-progress-id="${row.id}"><div class="progress-entry-head"><strong>${esc(row.name)}</strong><span class="status-pill ${row.is_public ? "status-pill--public" : "status-pill--internal"}">${row.is_public ? "公開" : "內部"}</span></div><label>名稱<input data-field="name" value="${esc(row.name)}" maxlength="120" /></label><label>日期<input data-field="progress_date" value="${esc(row.progress_date || "")}" placeholder="YYYY-MM-DD" /></label><label>說明<textarea data-field="content" rows="3">${esc(row.content || "")}</textarea></label>${visibilityInput(row)}<div class="admin-row-actions"><button type="button" data-progress-save="${row.id}">儲存</button>${isAdmin ? `<button type="button" class="danger-action" data-progress-delete="${row.id}">刪除</button>` : ""}</div></article>`).join("") : '<p class="empty-state">目前沒有進度紀錄。</p>'}</div>`;
+      panel.querySelectorAll(".switch-control input").forEach((input) => {
+        input.onchange = () => {
+          input.closest(".switch-control").querySelector("[data-switch-label]").textContent = input.checked ? "公開" : "內部";
+        };
+      });
+      panel.querySelector("#progressCreateForm").onsubmit = async (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const body = {
+          name: formData.get("name"),
+          content: formData.get("content") || null,
+          progress_date: formData.get("progress_date") || null,
+        };
+        if (isAdmin) body.is_public = formData.get("is_public") === "on";
+        try {
+          await api(
+            isAdmin
+              ? `/admin/works/${workId}/progress`
+              : `/staff/works/${workId}/progress`,
+            { method: isAdmin ? "PATCH" : "POST", body },
+          );
+          await load(workId);
+        } catch (error) {
+          alert(`新增進度失敗：${error.message}`);
+        }
+      };
+      panel.querySelectorAll("[data-progress-save]").forEach((button) => {
+        button.onclick = async () => {
+          const card = button.closest("[data-progress-id]");
+          const field = (key) => card.querySelector(`[data-field="${key}"]`);
+          const body = {
+            name: field("name").value,
+            content: field("content").value || null,
+            progress_date: field("progress_date").value || null,
+          };
+          if (isAdmin) body.is_public = field("is_public").checked;
+          try {
+            await api(
+              isAdmin
+                ? `/admin/progress/${button.dataset.progressSave}`
+                : `/staff/progress/${button.dataset.progressSave}`,
+              { method: "PATCH", body },
+            );
+            await load(workId);
+          } catch (error) {
+            alert(`儲存進度失敗：${error.message}`);
+          }
+        };
+      });
+      if (isAdmin) panel.querySelectorAll("[data-progress-delete]").forEach((button) => {
+        button.onclick = async () => {
+          if (!confirm("確定刪除此筆進度紀錄？")) return;
+          try {
+            await api(`/admin/progress/${button.dataset.progressDelete}`, { method: "DELETE" });
+            await load(workId);
+          } catch (error) {
+            alert(`刪除進度失敗：${error.message}`);
+          }
+        };
+      });
+    } catch (error) {
+      showError(panel, error);
+    }
+  };
+  select.onchange = (event) => load(event.target.value);
+}
 function activateStaffWorkspaceTab(tab) {
   const targetId = tab.getAttribute("aria-controls");
   const targetPanel = document.getElementById(targetId);
@@ -1135,7 +1228,7 @@ function activateStaffWorkspaceTab(tab) {
     item.setAttribute("aria-selected", String(selected));
     item.classList.toggle("is-active", selected);
   });
-  ["staffPanelCases", "staffPanelSubmissions"].forEach((panelId) => {
+  ["staffPanelCases", "staffPanelSubmissions", "staffPanelProgress"].forEach((panelId) => {
     const panel = document.getElementById(panelId);
     if (panel) panel.hidden = panel !== targetPanel;
   });
@@ -1188,8 +1281,6 @@ async function initStaff() {
   const refreshTray = () => {
     const tray = $("staffCompareTray");
     tray.hidden = !selected.size;
-    $("staffCompareCount").textContent =
-      `已選取 ${selected.size} 件作品（最多 4 件）`;
     $("staffCompareItems").innerHTML = [...selected]
       .map((id) => {
         const w = all.find((x) => x.id === id);
@@ -1199,6 +1290,7 @@ async function initStaff() {
       })
       .join("");
     $("staffCompareOpen").disabled = selected.size < 2;
+    $("staffCompareOpen").textContent = `比較所選（${selected.size}）`;
   };
   async function compare() {
     refreshTray();
@@ -1229,10 +1321,15 @@ async function initStaff() {
   }
   try {
     all = await api("/staff/works");
+    await initProgressManager(
+      $("staffProgressWork"),
+      $("staffProgressPanel"),
+      all,
+      user.role,
+    );
     draw();
     $("staffKeyword").addEventListener("input", draw);
     $("staffSort").addEventListener("change", draw);
-    $("staffSearchBtn").addEventListener("click", draw);
     $("staffCompareClear").onclick = () => {
       selected.clear();
       draw();
@@ -1358,6 +1455,42 @@ async function initAdmin() {
           showWorkDetail(Number(button.dataset.adminDetail)),
         ),
       );
+    cards.querySelectorAll("[data-admin-delete-work]").forEach((button) =>
+      button.addEventListener("click", async () => {
+        const work = works.find(
+          (row) => row.id === Number(button.dataset.adminDeleteWork),
+        );
+        if (!work) return;
+        if (
+          !confirm(
+            `即將永久刪除作品「${work.title}」（${work.work_code}）。\n\n此操作會一併刪除該作品的審核紀錄與作品進度，且無法復原。圖片網址不會刪除。\n\n確定要繼續嗎？`,
+          )
+        )
+          return;
+        const password = prompt(
+          `請輸入目前登入管理員帳號的密碼，以確認刪除「${work.title}」。`,
+        );
+        if (password === null) return;
+        if (!password) {
+          showToast("刪除失敗：必須輸入目前帳號密碼。");
+          return;
+        }
+        button.disabled = true;
+        try {
+          await api(`/admin/works/${work.id}`, {
+            method: "DELETE",
+            body: { current_password: password },
+          });
+          works = works.filter((row) => row.id !== work.id);
+          selected.delete(work.id);
+          showToast(`作品「${work.title}」及其關聯資料已刪除。`);
+          renderWorks();
+        } catch (error) {
+          button.disabled = false;
+          showToast(`刪除失敗：${error.message}`);
+        }
+      }),
+    );
     cards.querySelectorAll("[data-work-publish]").forEach((input) =>
       input.addEventListener("change", async () => {
         const work = works.find(
@@ -1386,8 +1519,6 @@ async function initAdmin() {
   const renderCompareTray = () => {
     const tray = $("adminCompareTray");
     tray.hidden = !selected.size;
-    $("adminCompareCount").textContent =
-      `已選取 ${selected.size} 件作品（最多 4 件）`;
     $("adminCompareItems").innerHTML = [...selected]
       .map((id) => {
         const w = works.find((x) => x.id === id);
@@ -1397,6 +1528,7 @@ async function initAdmin() {
       })
       .join("");
     $("adminCompareOpen").disabled = selected.size < 2;
+    $("adminCompareOpen").textContent = `比較所選（${selected.size}）`;
   };
   const showWorkDetail = (id) => {
     const w = works.find((x) => x.id === id);
@@ -1534,121 +1666,25 @@ async function initAdmin() {
       renderWorks();
     }
   });
-  try {
-    works = await api("/admin/works");
-    renderWorks();
-    renderProgressOptions();
-    workStatus.hidden = true;
-  } catch (err) {
-    showError(workStatus, err);
-  }
-  $("adminWorkSearch").addEventListener("input", renderWorks);
-  $("adminVisibilityFilter").addEventListener("change", renderWorks);
-  $("adminWorkSort").addEventListener("change", renderWorks);
   await renderReviews(true);
   const reviewTimer = setInterval(renderReviews, 60000);
   window.addEventListener("pagehide", () => clearInterval(reviewTimer), {
     once: true,
   });
-  const renderProgressOptions = () => {
-    $("adminProgressWork").innerHTML =
-      '<option value="">選擇作品</option>' +
-      works
-        .map(
-          (w) =>
-            `<option value="${w.id}">${esc(w.work_code)} · ${esc(w.title)}</option>`,
-        )
-        .join("");
-  };
-  const loadProgress = async (workId) => {
-    const panel = $("adminProgressPanel");
-    if (!workId) {
-      panel.innerHTML = '<p class="empty-state">選擇作品以檢視或維護進度。</p>';
-      return;
-    }
-    panel.innerHTML = '<p class="loading-state">正在載入進度…</p>';
-    try {
-      const rows = await api(`/admin/works/${workId}/progress`);
-      panel.innerHTML = `<form class="progress-editor" id="progressCreateForm"><h3>新增進度紀錄</h3><div class="edit-fields edit-fields--three"><label>進度名稱<input name="name" maxlength="120" required /></label><label>日期<input name="progress_date" placeholder="YYYY-MM-DD" /></label><label class="switch-control"><input type="checkbox" name="is_public" /><span class="switch-track" aria-hidden="true"></span><span data-switch-label>內部</span></label></div><label>進度說明<textarea name="content" rows="3"></textarea></label><button class="btn-primary" type="submit">新增進度</button></form><div class="progress-list">${rows.length ? rows.map((x) => `<article class="progress-entry admin-progress-entry" data-progress-id="${x.id}"><div class="progress-entry-head"><strong>${esc(x.name)}</strong><span class="status-pill ${x.is_public ? "status-pill--public" : "status-pill--internal"}">${x.is_public ? "公開" : "內部"}</span></div><label>名稱<input data-field="name" value="${esc(x.name)}" maxlength="120" /></label><label>日期<input data-field="progress_date" value="${esc(x.progress_date || "")}" placeholder="YYYY-MM-DD" /></label><label>說明<textarea data-field="content" rows="3">${esc(x.content || "")}</textarea></label><label class="switch-control"><input data-field="is_public" type="checkbox" ${x.is_public ? "checked" : ""}><span class="switch-track" aria-hidden="true"></span><span data-switch-label>${x.is_public ? "公開" : "內部"}</span></label><div class="admin-row-actions"><button type="button" data-progress-save="${x.id}">儲存</button><button type="button" class="danger-action" data-progress-delete="${x.id}">刪除</button></div></article>`).join("") : '<p class="empty-state">目前沒有進度紀錄。</p>'}</div>`;
-      panel
-        .querySelectorAll(".switch-control input")
-        .forEach(
-          (input) =>
-            (input.onchange = () =>
-              (input
-                .closest(".switch-control")
-                .querySelector("[data-switch-label]").textContent =
-                input.checked ? "公開" : "內部")),
-        );
-      panel.querySelector("#progressCreateForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const f = e.currentTarget;
-        const fd = new FormData(f);
-        try {
-          await api(`/admin/works/${workId}/progress`, {
-            method: "PATCH",
-            body: {
-              name: fd.get("name"),
-              content: fd.get("content") || null,
-              progress_date: fd.get("progress_date") || null,
-              is_public: fd.get("is_public") === "on",
-            },
-          });
-          await loadProgress(workId);
-        } catch (err) {
-          alert(`新增進度失敗：${err.message}`);
-        }
-      };
-      panel.querySelectorAll("[data-progress-save]").forEach(
-        (b) =>
-          (b.onclick = async () => {
-            const card = b.closest("[data-progress-id]"),
-              value = (key) => card.querySelector(`[data-field="${key}"]`);
-            try {
-              await api(`/admin/progress/${b.dataset.progressSave}`, {
-                method: "PATCH",
-                body: {
-                  name: value("name").value,
-                  content: value("content").value || null,
-                  progress_date: value("progress_date").value || null,
-                  is_public: value("is_public").checked,
-                },
-              });
-              await loadProgress(workId);
-            } catch (err) {
-              alert(`儲存進度失敗：${err.message}`);
-            }
-          }),
-      );
-      panel.querySelectorAll("[data-progress-delete]").forEach(
-        (b) =>
-          (b.onclick = async () => {
-            if (!confirm("確定刪除此筆進度紀錄？")) return;
-            try {
-              await api(`/admin/progress/${b.dataset.progressDelete}`, {
-                method: "DELETE",
-              });
-              await loadProgress(workId);
-            } catch (err) {
-              alert(`刪除進度失敗：${err.message}`);
-            }
-          }),
-      );
-    } catch (err) {
-      showError(panel, err);
-    }
-  };
   try {
     works = await api("/admin/works");
     renderWorks();
-    renderProgressOptions();
+    const progressSelect = $("adminProgressWork");
+    const progressPanel = $("adminProgressPanel");
+    if (progressSelect && progressPanel)
+      await initProgressManager(progressSelect, progressPanel, works, "admin");
     workStatus.hidden = true;
   } catch (err) {
     showError(workStatus, err);
   }
   $("adminWorkSearch").addEventListener("input", renderWorks);
   $("adminVisibilityFilter").onchange = renderWorks;
-  $("adminProgressWork").onchange = (e) => loadProgress(e.target.value);
+  $("adminWorkSort").onchange = renderWorks;
   try {
     users = await api("/admin/users");
     userStatus.hidden = true;

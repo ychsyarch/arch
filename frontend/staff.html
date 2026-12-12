@@ -39,6 +39,14 @@
           aria-controls="staffPanelSubmissions"
           data-staff-tab="submissions"
         >我的新增作品審核</button>
+        <button
+          id="staffTabProgress"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="staffPanelProgress"
+          data-staff-tab="progress"
+        >作品進度</button>
       </nav>
       <section
         id="staffPanelCases"
@@ -71,11 +79,6 @@
               <option value="year-desc">年份新到舊</option>
             </select>
           </div>
-          <div class="staff-search-action">
-            <button id="staffSearchBtn" class="btn-primary" type="button">
-              搜尋案例 <span aria-hidden="true">→</span>
-            </button>
-          </div>
         </div>
       </section>
       <section
@@ -100,7 +103,7 @@
       <div id="staffCompareTray" class="ref-compare-tray" hidden>
         <div class="ref-compare-tray__inner">
           <span class="eyebrow">員工作品比較</span
-          ><span id="staffCompareCount">已選取 0 件作品</span>
+          >
           <div id="staffCompareItems" class="ref-compare-items"></div>
           <div class="ref-compare-actions">
             <button type="button" class="text-button" id="staffCompareClear">
@@ -111,7 +114,7 @@
               id="staffCompareOpen"
               disabled
             >
-              比較所選
+              比較所選（0）
             </button>
           </div>
         </div>
@@ -143,6 +146,31 @@
         <div id="staffSubmissionList" aria-live="polite">
           <p class="loading-state">正在載入審核狀態…</p>
         </div>
+      </section>
+      <section
+        id="staffPanelProgress"
+        class="staff-progress-panel admin-section"
+        role="tabpanel"
+        aria-labelledby="staffTabProgress"
+        hidden
+      >
+        <section class="admin-progress-section" aria-labelledby="staffProgressTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="staffProgressTitle">作品進度</h2>
+              <div class="en-sub">PROJECT TIMELINE</div>
+            </div>
+          </div>
+          <div class="admin-progress-toolbar">
+            <label class="group-label" for="staffProgressWork">選擇作品</label>
+            <select id="staffProgressWork">
+              <option value="">先載入作品清單</option>
+            </select>
+          </div>
+          <div id="staffProgressPanel">
+            <p class="empty-state">選擇作品以檢視或維護進度。</p>
+          </div>
+        </section>
       </section>
     </main>
 

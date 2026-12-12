@@ -78,7 +78,6 @@ test('staff workspace uses customer-style cards and the authorized four-work com
 test('admin page retains management sections, editing, visibility and comparison controls', () => {
   assert.match(page('admin'), /id="adminWorkCards"/);
   assert.match(page('admin'), /id="adminReviewList"/);
-  assert.match(page('admin'), /id="adminPanelProgress"/);
   assert.match(page('admin'), /id="adminPanelUsers"/);
   assert.match(app, /\/admin\/works/);
   assert.match(app, /\/admin\/reviews/);
@@ -88,15 +87,27 @@ test('admin page retains management sections, editing, visibility and comparison
   assert.match(app, /\/visibility\?is_published=/);
   assert.match(page('admin'), /id="adminCompareOpen"/);
   assert.match(page('admin'), /data-admin-tab="works"[\s\S]*data-admin-tab="users"[\s\S]*data-admin-tab="reviews"/);
+  assert.match(page('admin'), /id="adminPanelWorks"[\s\S]*id="adminPanelUsers"/);
+  assert.doesNotMatch(page('admin'), /adminProgressWork|adminProgressPanel|PROJECT TIMELINE/);
   assert.match(page('admin'), /id="adminPanelReviews"[\s\S]*id="adminReviewList"/);
-  assert.match(page('admin'), /class="admin-progress-section"/);
+  assert.match(page('staff'), /id="staffProgressWork"[\s\S]*id="staffProgressPanel"/);
+  assert.match(app, /await initProgressManager\([\s\S]*user\.role/);
+  assert.match(app, /if \(progressSelect && progressPanel\)/);
 });
 
 test('staff workspace groups cases and own submissions with review status filters', () => {
-  assert.match(page('staff'), /data-staff-tab="cases"[\s\S]*data-staff-tab="submissions"/);
+  assert.match(page('staff'), /id="staffKeyword"/);
+  assert.match(page('staff'), /id="staffSort"/);
+  assert.doesNotMatch(page('staff'), /staffSearchBtn|staff-search-action/);
+  assert.match(page('staff'), /data-staff-tab="cases"[\s\S]*data-staff-tab="submissions"[\s\S]*data-staff-tab="progress"/);
+  assert.match(page('staff'), /id="staffPanelProgress"[\s\S]*id="staffProgressWork"[\s\S]*id="staffProgressPanel"/);
+  assert.match(app, /await initProgressManager\([\s\S]*user\.role/);
   assert.match(page('staff'), /data-submission-status="all"[\s\S]*data-submission-status="pending"[\s\S]*data-submission-status="approved"[\s\S]*data-submission-status="returned"/);
   assert.match(app, /api\("\/staff\/submissions"\)/);
   assert.match(app, /row\.status === status/);
+  assert.match(app, /\$\("staffKeyword"\)\.addEventListener\("input", draw\)/);
+  assert.match(app, /\$\("staffSort"\)\.addEventListener\("change", draw\)/);
+  assert.doesNotMatch(app, /staffSearchBtn/);
 });
 
 test('staff main tabs always show exactly the panel named by aria-controls', () => {
@@ -114,24 +125,28 @@ test('staff main tabs always show exactly the panel named by aria-controls', () 
   };
   const casesTab = makeTab('staffPanelCases');
   const submissionsTab = makeTab('staffPanelSubmissions');
+  const progressTab = makeTab('staffPanelProgress');
   const casesPanel = { id: 'staffPanelCases', hidden: false };
   const submissionsPanel = { id: 'staffPanelSubmissions', hidden: true };
-  const panels = new Map([[casesPanel.id, casesPanel], [submissionsPanel.id, submissionsPanel]]);
+  const progressPanel = { id: 'staffPanelProgress', hidden: true };
+  const panels = new Map([[casesPanel.id, casesPanel], [submissionsPanel.id, submissionsPanel], [progressPanel.id, progressPanel]]);
+  const tabs = [casesTab, submissionsTab, progressTab];
   const document = {
     getElementById: (id) => panels.get(id),
-    querySelectorAll: () => [casesTab, submissionsTab],
+    querySelectorAll: () => tabs,
   };
   const activate = vm.runInNewContext(`(${source.replace('function activateStaffWorkspaceTab', 'function')})`, { document });
   for (let i = 0; i < 10; i++) {
-    const tab = i % 2 ? casesTab : submissionsTab;
+    const tab = tabs[i % tabs.length];
     activate(tab);
     assert.equal(casesPanel.hidden, tab !== casesTab);
     assert.equal(submissionsPanel.hidden, tab !== submissionsTab);
-    assert.notEqual(casesPanel.hidden, submissionsPanel.hidden);
-    assert.equal(casesTab.attributes['aria-selected'] === 'true', tab === casesTab);
-    assert.equal(submissionsTab.attributes['aria-selected'] === 'true', tab === submissionsTab);
-    assert.equal(casesTab.active, tab === casesTab);
-    assert.equal(submissionsTab.active, tab === submissionsTab);
+    assert.equal(progressPanel.hidden, tab !== progressTab);
+    assert.equal([casesPanel, submissionsPanel, progressPanel].filter((panel) => !panel.hidden).length, 1);
+    tabs.forEach((item) => {
+      assert.equal(item.attributes['aria-selected'] === 'true', item === tab);
+      assert.equal(item.active, item === tab);
+    });
   }
 });
 
