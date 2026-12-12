@@ -962,10 +962,6 @@ body:not(.reference-home)>footer.ref-footer { margin-top:32px; }
 .admin-user-form select:focus-visible { border-color: var(--color-brand-green-ink); outline: 2px solid rgb(89 99 79 / 20%); outline-offset: 1px; box-shadow: none; }
 .admin-user-form .btn-primary { box-sizing: border-box; width: auto; min-width: 144px; max-width: 100%; min-height: 44px; justify-self: start; padding-inline: 20px; border-radius: var(--radius-sm); background: var(--color-brand-green-ink); color: var(--color-surface); }
 .admin-user-form .btn-primary:hover { border-color: var(--color-text-primary); background: var(--color-text-primary); color: var(--color-surface); }
-.admin-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); }
-.admin-notice h2 { flex: 0 0 100%; margin: 0; font-size: var(--text-base); }
-.admin-notice p { flex: 1 1 380px; margin: 0; color: var(--color-text-secondary); font-size: var(--text-xs); line-height: 1.7; }
-.admin-notice button:disabled { opacity: 0.65; cursor: not-allowed; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .staff-compare-dialog { width: min(96vw, 1160px); max-width: min(96vw, 1160px); max-height: min(90dvh, 900px); overflow: auto; padding: clamp(18px, 3vw, 32px); }
 .staff-compare-dialog-head { position: sticky; z-index: 1; top: calc(clamp(18px, 3vw, 32px) * -1); display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin: calc(clamp(18px, 3vw, 32px) * -1) calc(clamp(18px, 3vw, 32px) * -1) var(--space-5); padding: clamp(18px, 3vw, 32px); border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
@@ -998,7 +994,7 @@ body.staff-page > header nav, body.admin-page > header nav, body.edit-page > hea
 .staff-overview article, .admin-overview article { display: grid; gap: 5px; padding: 18px 20px; border: 1px solid #e1ddd5; background: #fdfcf9; }
 .staff-overview article strong, .admin-overview article strong { color: #211f1c; font: 400 28px/1.2 var(--font-display); }
 .staff-overview article > span:last-child, .admin-overview article > span:last-child { color: #716e68; font-size: 12px; }
-.staff-filter-panel, .staff-results-section, .compare-section, .admin-section, .admin-notice, .edit-form { border-color: #e1ddd5; background: #fdfcf9; box-shadow: 0 1px 2px rgb(33 31 28 / 5%); }
+.staff-filter-panel, .staff-results-section, .compare-section, .admin-section, .edit-form { border-color: #e1ddd5; background: #fdfcf9; box-shadow: 0 1px 2px rgb(33 31 28 / 5%); }
 .staff-filter-panel, .staff-results-section, .compare-section, .admin-section { padding: clamp(20px,3vw,30px); }
 .workspace-tabs { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 22px; overflow: visible; border-bottom: 1px solid #dedbd4; }
 .workspace-tabs [role="tab"] { flex: 1 1 130px; min-width: 0; padding: 12px 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #716e68; font: inherit; font-size: 13px; line-height: 1.45; text-align: center; white-space: normal; cursor: pointer; }
@@ -1174,7 +1170,6 @@ body.staff-page > header nav, body.admin-page > header nav, body.edit-page > hea
   .edit-actions .btn-primary, .edit-actions .btn-secondary { width: auto; min-width: 0; }
   .admin-toolbar { width: 100%; }
   .admin-toolbar input, .admin-toolbar select { width: 100%; min-width: 0; }
-  .admin-notice { align-items: flex-start; }
 }
 
 /* Stable shared staff/admin navigation. Role identity is populated only after /auth/me. */

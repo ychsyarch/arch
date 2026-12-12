@@ -52,6 +52,11 @@ from .catalog import (
 )
 from .startup import upgrade_database
 from .services import recommendation
+from .admin_guard import (
+    acquire_admin_account_guard,
+    active_admin_count,
+    release_admin_account_guard,
+)
 
 
 @asynccontextmanager
@@ -897,16 +902,32 @@ def patch_user(
     user: User = Depends(require_admin),
     csrf=Depends(require_csrf),
 ):
-    obj = db.get(User, user_id)
-    if not obj:
-        raise HTTPException(404, "User not found")
-    if obj.id == user.id and data.is_active is False:
-        raise HTTPException(400, "Cannot deactivate your own account")
-    for k, v in data.model_dump(exclude_unset=True).items():
-        setattr(obj, k, v)
-    db.commit()
-    db.refresh(obj)
-    return obj
+    acquire_admin_account_guard(db)
+    try:
+        db.refresh(user)
+        if user.role != "admin" or not user.is_active:
+            raise HTTPException(403, "Admin role required")
+        obj = db.get(User, user_id)
+        if not obj:
+            raise HTTPException(404, "User not found")
+        changes = data.model_dump(exclude_unset=True)
+        removes_admin = obj.role == "admin" and obj.is_active and (
+            changes.get("role") == "staff" or changes.get("is_active") is False
+        )
+        if removes_admin and active_admin_count(db) <= 1:
+            raise HTTPException(400, "Cannot remove or deactivate the last active administrator")
+        if obj.id == user.id and data.is_active is False:
+            raise HTTPException(400, "Cannot deactivate your own account")
+        for k, v in changes.items():
+            setattr(obj, k, v)
+        db.commit()
+        db.refresh(obj)
+        return obj
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        release_admin_account_guard(db)
 
 
 @app.delete("/api/admin/users/{user_id}", status_code=204)
@@ -916,17 +937,29 @@ def delete_user(
     user: User = Depends(require_admin),
     csrf=Depends(require_csrf),
 ):
-    obj = db.get(User, user_id)
-    if not obj:
-        raise HTTPException(404, "User not found")
-    if obj.id == user.id:
-        raise HTTPException(400, "Cannot delete your own account")
-    db.query(WorkReview).filter(
-        or_(WorkReview.submitted_by_id == user_id, WorkReview.reviewed_by_id == user_id)
-    ).update(
-        {WorkReview.submitted_by_id: None, WorkReview.reviewed_by_id: None},
-        synchronize_session=False,
-    )
-    db.delete(obj)
-    db.commit()
-    return Response(status_code=204)
+    acquire_admin_account_guard(db)
+    try:
+        db.refresh(user)
+        if user.role != "admin" or not user.is_active:
+            raise HTTPException(403, "Admin role required")
+        obj = db.get(User, user_id)
+        if not obj:
+            raise HTTPException(404, "User not found")
+        if obj.role == "admin" and obj.is_active and active_admin_count(db) <= 1:
+            raise HTTPException(400, "Cannot delete the last active administrator")
+        if obj.id == user.id:
+            raise HTTPException(400, "Cannot delete your own account")
+        db.query(WorkReview).filter(
+            or_(WorkReview.submitted_by_id == user_id, WorkReview.reviewed_by_id == user_id)
+        ).update(
+            {WorkReview.submitted_by_id: None, WorkReview.reviewed_by_id: None},
+            synchronize_session=False,
+        )
+        db.delete(obj)
+        db.commit()
+        return Response(status_code=204)
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        release_admin_account_guard(db)

@@ -508,7 +508,8 @@ def test_admin_work_crud_visibility_and_csrf(client):
         == 200
     )
     assert client.get(f"/api/works/{work_id}").status_code == 404
-    assert client.delete(
+    assert client.request(
+        "DELETE",
         f"/api/admin/works/{work_id}",
         headers=h,
         json={"current_password": ADMIN_PASSWORD},
@@ -539,7 +540,8 @@ def test_admin_delete_work_requires_current_password_and_cascades_only_target(cl
         ])
         db.commit()
 
-    wrong = client.delete(
+    wrong = client.request(
+        "DELETE",
         f"/api/admin/works/{target_id}", headers=h,
         json={"current_password": "wrong-password"},
     )
@@ -549,7 +551,8 @@ def test_admin_delete_work_requires_current_password_and_cascades_only_target(cl
         assert db.query(WorkProgress).filter_by(work_id=target_id).count() == 1
         assert db.query(WorkReview).filter_by(work_id=target_id).count() == 1
 
-    deleted = client.delete(
+    deleted = client.request(
+        "DELETE",
         f"/api/admin/works/{target_id}", headers=h,
         json={"current_password": ADMIN_PASSWORD},
     )
@@ -565,22 +568,26 @@ def test_admin_delete_work_requires_current_password_and_cascades_only_target(cl
 def test_admin_delete_work_rejects_staff_missing_csrf_and_missing_work(client):
     payload = {"current_password": STAFF_PASSWORD}
     login(client, username="staff", password=STAFF_PASSWORD)
-    assert client.delete(
+    assert client.request(
+        "DELETE",
         "/api/admin/works/1", headers=write_headers(client), json=payload
     ).status_code == 403
     client.post("/api/auth/logout", headers=write_headers(client))
 
     login(client)
-    assert client.delete(
+    assert client.request(
+        "DELETE",
         "/api/admin/works/1", headers={"origin": ORIGIN}, json=payload
     ).status_code == 403
     h = write_headers(client)
-    assert client.delete(
+    assert client.request(
+        "DELETE",
         "/api/admin/works/9999", headers=h,
         json={"current_password": ADMIN_PASSWORD},
     ).status_code == 404
     client.post("/api/auth/logout", headers=h)
-    assert client.delete(
+    assert client.request(
+        "DELETE",
         "/api/admin/works/1", json={"current_password": ADMIN_PASSWORD}
     ).status_code == 401
 
@@ -668,6 +675,74 @@ def test_admin_user_management_and_password_change(client):
         ).status_code
         == 200
     )
+
+
+def test_last_active_admin_is_protected_and_admin_can_manage_staff(client):
+    login(client)
+    h = write_headers(client)
+    assert client.patch(
+        "/api/admin/users/1", headers=h, json={"role": "staff"}
+    ).status_code == 400
+    assert client.patch(
+        "/api/admin/users/1", headers=h, json={"is_active": False}
+    ).status_code == 400
+    assert client.delete("/api/admin/users/1", headers=h).status_code == 400
+
+    staff = client.post(
+        "/api/admin/users", headers=h,
+        json={"username": "guardstaff", "email": "guard@test.local", "password": "guard-password-123", "role": "staff"},
+    )
+    assert staff.status_code == 201
+    admin = client.post(
+        "/api/admin/users", headers=h,
+        json={"username": "secondadmin", "email": "second-admin@test.local", "password": "guard-password-456", "role": "admin"},
+    )
+    assert admin.status_code == 201
+    second_id = admin.json()["id"]
+    assert client.patch(
+        f"/api/admin/users/{second_id}", headers=h, json={"role": "staff"}
+    ).status_code == 200
+
+    admin2 = client.post(
+        "/api/admin/users", headers=h,
+        json={"username": "thirdadmin", "email": "third-admin@test.local", "password": "guard-password-789", "role": "admin"},
+    )
+    assert admin2.status_code == 201
+    third_id = admin2.json()["id"]
+    assert client.delete(f"/api/admin/users/{third_id}", headers=h).status_code == 204
+    admin2 = client.post(
+        "/api/admin/users", headers=h,
+        json={"username": "thirdadmin", "email": "third-admin@test.local", "password": "guard-password-789", "role": "admin"},
+    )
+    third_id = admin2.json()["id"]
+    assert client.patch(
+        f"/api/admin/users/{third_id}", headers=h, json={"is_active": False}
+    ).status_code == 200
+    assert client.delete(f"/api/admin/users/{third_id}", headers=h).status_code == 204
+    assert client.patch(
+        f"/api/admin/users/{staff.json()['id']}", headers=h, json={"is_active": False}
+    ).status_code == 200
+
+
+def test_create_admin_cli_allows_only_first_active_admin_and_rolls_back_invalid():
+    from scripts.create_admin import create_first_admin
+    from app.security import verify_password
+
+    db = SessionLocal()
+    try:
+        db.query(User).delete()
+        db.commit()
+        with pytest.raises(ValueError, match="12 to 128"):
+            create_first_admin(db, "firstadmin", "first@test.local", "short")
+        assert db.query(User).count() == 0
+        create_first_admin(db, "firstadmin", "first@test.local", "first-admin-password")
+        created = db.query(User).filter_by(username="firstadmin").one()
+        assert created.role == "admin" and verify_password("first-admin-password", created.password_hash)
+        with pytest.raises(ValueError, match="active administrator already exists"):
+            create_first_admin(db, "secondadmin", "second@test.local", "second-admin-password")
+        assert db.query(User).count() == 1
+    finally:
+        db.close()
 
 
 def test_all_admin_routes_reject_anonymous_requests(client):
@@ -883,5 +958,8 @@ def test_p001_p005_staff_search_compare_and_admin_visibility_crud(client):
         == "Demo CRUD updated"
     )
     assert (
-        client.delete(f"/api/admin/works/{demo_id}", headers=headers).status_code == 204
+        client.request(
+            "DELETE", f"/api/admin/works/{demo_id}", headers=headers,
+            json={"current_password": ADMIN_PASSWORD},
+        ).status_code == 204
     )
