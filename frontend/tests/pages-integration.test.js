@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const page = name => fs.readFileSync(path.join(root, `${name}.html`), 'utf8');
@@ -69,8 +70,8 @@ test('staff workspace uses customer-style cards and the authorized four-work com
   assert.match(page('staff'), /id="staffCompareOpen"/);
   assert.match(app, /\/staff\/works/);
   assert.match(app, /\/staff\/compare/);
-  assert.match(app, /selected\.size<4/);
-  assert.match(app, /workspaceCard\(w,selected\.has\(w\.id\),false\)/);
+  assert.match(app, /selected\.size\s*<\s*4/);
+  assert.match(app, /workspaceCard\(w,\s*selected\.has\(w\.id\),\s*false\)/);
   assert.match(app, /compareTable\(rows\)/);
 });
 
@@ -86,6 +87,52 @@ test('admin page retains management sections, editing, visibility and comparison
   assert.match(app, /edit\.html\?id=\$\{w\.id\}/);
   assert.match(app, /\/visibility\?is_published=/);
   assert.match(page('admin'), /id="adminCompareOpen"/);
+  assert.match(page('admin'), /data-admin-tab="works"[\s\S]*data-admin-tab="users"[\s\S]*data-admin-tab="reviews"/);
+  assert.match(page('admin'), /id="adminPanelReviews"[\s\S]*id="adminReviewList"/);
+  assert.match(page('admin'), /class="admin-progress-section"/);
+});
+
+test('staff workspace groups cases and own submissions with review status filters', () => {
+  assert.match(page('staff'), /data-staff-tab="cases"[\s\S]*data-staff-tab="submissions"/);
+  assert.match(page('staff'), /data-submission-status="all"[\s\S]*data-submission-status="pending"[\s\S]*data-submission-status="approved"[\s\S]*data-submission-status="returned"/);
+  assert.match(app, /api\("\/staff\/submissions"\)/);
+  assert.match(app, /row\.status === status/);
+});
+
+test('staff main tabs always show exactly the panel named by aria-controls', () => {
+  const source = app.match(/function activateStaffWorkspaceTab\(tab\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(source, 'staff tab activation function exists');
+  const makeTab = (panelId) => {
+    const tab = {
+      attributes: { 'aria-controls': panelId, 'aria-selected': 'false' },
+      active: false,
+      getAttribute(name) { return this.attributes[name]; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+    };
+    tab.classList = { toggle: (_name, value) => { tab.active = value; } };
+    return tab;
+  };
+  const casesTab = makeTab('staffPanelCases');
+  const submissionsTab = makeTab('staffPanelSubmissions');
+  const casesPanel = { id: 'staffPanelCases', hidden: false };
+  const submissionsPanel = { id: 'staffPanelSubmissions', hidden: true };
+  const panels = new Map([[casesPanel.id, casesPanel], [submissionsPanel.id, submissionsPanel]]);
+  const document = {
+    getElementById: (id) => panels.get(id),
+    querySelectorAll: () => [casesTab, submissionsTab],
+  };
+  const activate = vm.runInNewContext(`(${source.replace('function activateStaffWorkspaceTab', 'function')})`, { document });
+  for (let i = 0; i < 10; i++) {
+    const tab = i % 2 ? casesTab : submissionsTab;
+    activate(tab);
+    assert.equal(casesPanel.hidden, tab !== casesTab);
+    assert.equal(submissionsPanel.hidden, tab !== submissionsTab);
+    assert.notEqual(casesPanel.hidden, submissionsPanel.hidden);
+    assert.equal(casesTab.attributes['aria-selected'] === 'true', tab === casesTab);
+    assert.equal(submissionsTab.attributes['aria-selected'] === 'true', tab === submissionsTab);
+    assert.equal(casesTab.active, tab === casesTab);
+    assert.equal(submissionsTab.active, tab === submissionsTab);
+  }
 });
 
 test('edit page supports admin creates, patches and staff review submissions', () => {

@@ -32,12 +32,13 @@ cd D:\note\github\arch\backend
 
 ```powershell
 cd D:\note\github\arch\backend
-.\.venv\Scripts\python.exe main.py
+.\venv\Scripts\python.exe main.py
 ```
 
 終端機二（Frontend）：
 
 ```powershell
+python -m http.server 5500 
 cd D:\note\github\arch\frontend
 py -3.10 -m http.server 5500 --bind 127.0.0.1
 ```

@@ -491,6 +491,83 @@ def staff_submissions(
     ]
 
 
+@app.get("/api/staff/submissions/{work_id}", response_model=StaffWorkOut)
+def staff_returned_work(
+    work_id: int, db: Session = Depends(get_db), user: User = Depends(require_staff)
+):
+    review = db.scalar(
+        select(WorkReview).where(
+            WorkReview.work_id == work_id,
+            WorkReview.submitted_by_id == user.id,
+            WorkReview.status == "returned",
+        )
+    )
+    if not review:
+        raise HTTPException(404, "Returned work not found")
+    work = db.get(Work, work_id)
+    if not work:
+        raise HTTPException(404, "Work not found")
+    return staff_work(work)
+
+
+@app.patch("/api/staff/submissions/{work_id}", response_model=StaffWorkOut)
+def staff_resubmit_returned_work(
+    work_id: int,
+    data: WorkPatch,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_staff),
+    csrf=Depends(require_csrf),
+):
+    review = db.scalar(
+        select(WorkReview).where(
+            WorkReview.work_id == work_id,
+            WorkReview.submitted_by_id == user.id,
+            WorkReview.status == "returned",
+        )
+    )
+    if not review:
+        raise HTTPException(404, "Returned work not found")
+    work = db.get(Work, work_id)
+    if not work:
+        raise HTTPException(404, "Work not found")
+    values = data.model_dump(exclude_unset=True, mode="json")
+    values.pop("is_published", None)
+    for key, value in values.items():
+        setattr(work, key, value)
+    review.status = "pending"
+    review.return_reason = None
+    review.reviewed_by_id = None
+    review.updated_at = datetime.now(timezone.utc)
+    work.is_published = False
+    db.commit()
+    db.refresh(work)
+    return staff_work(work)
+
+
+@app.delete("/api/staff/submissions/{work_id}", status_code=204)
+def staff_delete_returned_work(
+    work_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_staff),
+    csrf=Depends(require_csrf),
+):
+    review = db.scalar(
+        select(WorkReview).where(
+            WorkReview.work_id == work_id,
+            WorkReview.submitted_by_id == user.id,
+            WorkReview.status == "returned",
+        )
+    )
+    if not review:
+        raise HTTPException(404, "Returned work not found")
+    work = db.get(Work, work_id)
+    if work:
+        db.delete(work)
+    db.delete(review)
+    db.commit()
+    return Response(status_code=204)
+
+
 @app.get("/api/admin/reviews", response_model=list[WorkReviewOut])
 def admin_reviews(
     status: str | None = Query(default=None, pattern="^(pending|approved|returned)$"),

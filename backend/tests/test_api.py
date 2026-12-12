@@ -217,6 +217,29 @@ def test_employee_submission_creates_private_pending_review_and_admin_can_decide
     assert (
         result["status"] == "returned" and result["return_reason"] == "請補充基地資料"
     )
+    work_id = result["work_id"]
+    assert client.get(f"/api/staff/submissions/{work_id}").json()["title"] == work[
+        "title"
+    ]
+    edited = client.patch(
+        f"/api/staff/submissions/{work_id}",
+        headers=write_headers(client),
+        json={"title": "Employee submission revised", "is_published": True},
+    )
+    assert edited.status_code == 200
+    assert edited.json()["title"] == "Employee submission revised"
+    assert edited.json()["is_published"] is False
+    assert client.get("/api/staff/submissions").json()[0]["status"] == "pending"
+    assert client.patch(
+        f"/api/staff/submissions/{work_id}",
+        headers=write_headers(client),
+        json={"title": "Unauthorized second edit"},
+    ).status_code == 404
+    login(client, "admin", ADMIN_PASSWORD)
+    pending_again = client.get("/api/admin/reviews?status=pending").json()
+    assert len(pending_again) == 1
+    assert pending_again[0]["work_id"] == work_id
+    assert pending_again[0]["title"] == "Employee submission revised"
 
 
 def test_employee_submission_requires_admin_decision_and_public_works_remain_sanitized(
@@ -235,6 +258,29 @@ def test_employee_submission_requires_admin_decision_and_public_works_remain_san
     assert all(
         row["work_code"] != "STAFF-PRIVATE" for row in client.get("/api/works").json()
     )
+
+
+def test_employee_can_delete_only_own_returned_submission(client):
+    login(client, "staff", STAFF_PASSWORD)
+    created = client.post(
+        "/api/staff/works",
+        headers=write_headers(client),
+        json={"work_code": "STAFF-DELETE", "title": "Delete me"},
+    )
+    assert created.status_code == 201
+    review = client.get("/api/staff/submissions").json()[0]
+    login(client, "admin", ADMIN_PASSWORD)
+    assert client.patch(
+        f"/api/admin/reviews/{review['id']}",
+        headers=write_headers(client),
+        json={"status": "returned", "return_reason": "請修改"},
+    ).status_code == 200
+    login(client, "staff", STAFF_PASSWORD)
+    assert client.delete(
+        f"/api/staff/submissions/{review['work_id']}",
+        headers=write_headers(client),
+    ).status_code == 204
+    assert client.get("/api/staff/submissions").json() == []
 
 
 def test_admin_approval_does_not_publish_submission_and_staff_compare_preserves_order(

@@ -1,21 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>管理員工作室 | YCH & SY Arch.</title><link rel="stylesheet" href="style.css" /></head>
-<body class="admin-page">
-  <header class="workspace-header" aria-label="管理員工作區導覽"></header>
-  <main class="container internal-container">
-    <section class="page-title-block internal-hero admin-hero"><div><div class="en-sub">ADMIN WORKSPACE</div><h1>管理工作區</h1><p>管理作品資料、公開狀態、進度紀錄與工作區使用者。</p></div><div class="admin-actions"><a href="edit.html" class="btn-primary">新增作品 <span aria-hidden="true">↗</span></a></div></section>
-    <section class="admin-overview" aria-label="作品摘要"><article><span class="en-sub">TOTAL WORKS</span><strong id="adminTotalCount">—</strong><span>作品總數</span></article><article><span class="en-sub">PUBLISHED</span><strong id="adminPublishedCount">—</strong><span>公開作品</span></article><article><span class="en-sub">INTERNAL</span><strong id="adminHiddenCount">—</strong><span>內部作品</span></article></section>
-    <section class="admin-review-banner" aria-live="polite"><div><div class="en-sub">REVIEW QUEUE</div><h2>待審核新增作品 <span id="adminReviewCount" class="review-count">—</span></h2><p>審核核准只代表資料確認，不會自動公開作品。</p></div><button type="button" class="btn-secondary" id="refreshReviews">重新整理</button></section>
-    <section id="adminReviewList" class="admin-review-list" aria-live="polite"><p class="loading-state">正在載入待審核作品…</p></section>
-    <nav class="admin-tabs" role="tablist" aria-label="管理功能"><button id="adminTabWorks" type="button" role="tab" aria-selected="true" aria-controls="adminPanelWorks" data-admin-tab="works">作品管理</button><button id="adminTabProgress" type="button" role="tab" aria-selected="false" aria-controls="adminPanelProgress" data-admin-tab="progress">作品進度</button><button id="adminTabUsers" type="button" role="tab" aria-selected="false" aria-controls="adminPanelUsers" data-admin-tab="users">使用者管理</button></nav>
-    <section id="adminPanelWorks" class="admin-section" role="tabpanel" aria-labelledby="adminTabWorks"><div class="section-heading"><div><div class="en-sub">PORTFOLIO RECORDS</div><h2>作品管理</h2></div></div><div class="workspace-filters"><label class="ref-search"><span class="sr-only">搜尋作品</span><input type="search" id="adminWorkSearch" placeholder="搜尋作品名稱、編號或地點" /></label><select id="adminVisibilityFilter" aria-label="依公開狀態篩選"><option value="ALL">全部公開狀態</option><option value="public">已公開</option><option value="hidden">未公開</option></select><select id="adminWorkSort" aria-label="作品排序"><option value="code">作品編號</option><option value="title">作品名稱</option><option value="year-desc">年份新到舊</option></select></div><p id="adminWorkStatus" class="loading-state">正在載入作品…</p><div id="adminWorkCards" class="ref-work-grid workspace-work-grid" aria-live="polite"></div><div id="adminCompareTray" class="ref-compare-tray" hidden><div class="ref-compare-tray__inner"><span class="eyebrow">管理端作品比較</span><span id="adminCompareCount">已選取 0 件作品</span><div id="adminCompareItems" class="ref-compare-items"></div><div class="ref-compare-actions"><button type="button" class="text-button" id="adminCompareClear">清除</button><button type="button" class="ref-button ref-button--dark" id="adminCompareOpen" disabled>比較所選</button></div></div></div></section>
-    <section id="adminPanelProgress" class="admin-section" role="tabpanel" aria-labelledby="adminTabProgress" hidden><div class="section-heading"><div><div class="en-sub">PROJECT TIMELINE</div><h2>作品進度</h2></div></div><div class="admin-progress-toolbar"><label class="group-label" for="adminProgressWork">選擇作品</label><select id="adminProgressWork"><option value="">先載入作品清單</option></select></div><div id="adminProgressPanel"><p class="empty-state">選擇作品以檢視或維護進度。</p></div></section>
-    <section id="adminPanelUsers" class="admin-section" role="tabpanel" aria-labelledby="adminTabUsers" hidden><div class="section-heading"><div><div class="en-sub">STUDIO ACCOUNTS</div><h2>使用者管理</h2></div></div><details class="admin-create-user"><summary>建立使用者帳號</summary><form id="adminUserForm" class="admin-user-form"><div><label class="group-label" for="newUsername">帳號</label><input id="newUsername" name="username" minlength="2" maxlength="80" required /></div><div><label class="group-label" for="newEmail">電子郵件</label><input id="newEmail" name="email" type="email" required /></div><div><label class="group-label" for="newPassword">初始密碼（至少 12 字元）</label><input id="newPassword" name="password" type="password" minlength="12" required autocomplete="new-password" /></div><div><label class="group-label" for="newRole">角色</label><select id="newRole" name="role"><option value="staff">員工</option><option value="admin">管理員</option></select></div><button type="submit" class="btn-primary">建立帳號</button></form><p id="adminUserFeedback" class="form-feedback" role="status" aria-live="polite" hidden></p></details><p id="adminUserStatus" class="loading-state">正在載入使用者…</p><div class="table-scroll"><table class="compare-table admin-table"><thead><tr><th>帳號</th><th>電子郵件</th><th>角色</th><th>狀態</th><th>操作</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div></section>
-    <section class="admin-notice"><div class="en-sub">SYSTEM CAPABILITY</div><h2>管理功能說明</h2><p>目前正式 API 未提供展示資料重設端點，相關操作不會執行。</p><button id="resetDemoBtn" type="button" class="btn-secondary" disabled aria-describedby="resetUnavailable">重設展示資料（未提供）</button><span id="resetUnavailable" class="sr-only">沒有後端重設功能，因此按鈕停用。</span></section>
-  </main>
-  <dialog id="adminReviewDialog" class="ref-dialog" aria-labelledby="adminReviewDialogTitle"><div class="ref-dialog__head"><div><p class="eyebrow">WORK REVIEW</p><h2 id="adminReviewDialogTitle">新增作品審核</h2></div><button type="button" class="ref-dialog__close" data-close-review aria-label="關閉">×</button></div><div id="adminReviewDetail" class="review-detail"></div></dialog>
-  <dialog id="adminCompareDialog" class="ref-dialog" aria-labelledby="adminCompareTitle"><div class="ref-dialog__head"><div><p class="eyebrow">PROJECT COMPARISON</p><h2 id="adminCompareTitle">作品比較</h2></div><button type="button" class="ref-dialog__close" data-close-admin-compare aria-label="關閉">×</button></div><div id="adminCompareContent"></div></dialog>
-  <script src="main.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理員工作室 | YCH & SY Arch.</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="admin-page">
+    <header class="workspace-header" aria-label="管理員工作區導覽"></header>
+    <main class="container internal-container">
+      <section class="page-title-block internal-hero admin-hero">
+        <div>
+          <div class="en-sub">ADMIN WORKSPACE</div>
+          <h1>管理工作區</h1>
+          <p>管理作品資料、公開狀態、進度紀錄與工作區使用者。</p>
+        </div>
+        <div class="admin-actions">
+          <a href="edit.html" class="btn-primary"
+            >新增作品 <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+      <section class="admin-overview" aria-label="作品摘要">
+        <article>
+          <span class="en-sub">TOTAL WORKS</span
+          ><strong id="adminTotalCount">—</strong><span>作品總數</span>
+        </article>
+        <article>
+          <span class="en-sub">PUBLISHED</span
+          ><strong id="adminPublishedCount">—</strong><span>公開作品</span>
+        </article>
+        <article>
+          <span class="en-sub">INTERNAL</span
+          ><strong id="adminHiddenCount">—</strong><span>內部作品</span>
+        </article>
+      </section>
+      <nav class="workspace-tabs admin-tabs" role="tablist" aria-label="管理功能">
+        <button
+          id="adminTabWorks"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="adminPanelWorks"
+          data-admin-tab="works"
+        >
+          作品管理
+        </button>
+        <button
+          id="adminTabUsers"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="adminPanelUsers"
+          data-admin-tab="users"
+        >
+          使用者管理
+        </button>
+        <button
+          id="adminTabReviews"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="adminPanelReviews"
+          data-admin-tab="reviews"
+        >
+          待審核新增作品
+        </button>
+      </nav>
+      <section
+        id="adminPanelWorks"
+        class="admin-section"
+        role="tabpanel"
+        aria-labelledby="adminTabWorks"
+      >
+        <div class="section-heading">
+          <div>
+            <div class="en-sub">PORTFOLIO RECORDS</div>
+            <h2>作品管理</h2>
+          </div>
+        </div>
+        <div class="workspace-filters admin-work-filters">
+          <label class="ref-search"
+            ><span class="sr-only">搜尋作品</span
+            ><input
+              type="search"
+              id="adminWorkSearch"
+              placeholder="搜尋作品名稱、編號或地點" /></label
+          ><select id="adminVisibilityFilter" aria-label="依公開狀態篩選">
+            <option value="ALL">全部公開狀態</option>
+            <option value="public">已公開</option>
+            <option value="hidden">未公開</option></select
+          ><select id="adminWorkSort" aria-label="作品排序">
+            <option value="code">作品編號</option>
+            <option value="title">作品名稱</option>
+            <option value="year-desc">年份新到舊</option>
+          </select>
+        </div>
+        <p id="adminWorkStatus" class="loading-state">正在載入作品…</p>
+        <div
+          id="adminWorkCards"
+          class="ref-work-grid workspace-work-grid"
+          aria-live="polite"
+        ></div>
+        <div id="adminCompareTray" class="ref-compare-tray" hidden>
+          <div class="ref-compare-tray__inner">
+            <span class="eyebrow">管理端作品比較</span
+            ><span id="adminCompareCount">已選取 0 件作品</span>
+            <div id="adminCompareItems" class="ref-compare-items"></div>
+            <div class="ref-compare-actions">
+              <button type="button" class="text-button" id="adminCompareClear">
+                清除</button
+              ><button
+                type="button"
+                class="ref-button ref-button--dark"
+                id="adminCompareOpen"
+                disabled
+              >
+                比較所選
+              </button>
+            </div>
+          </div>
+        </div>
+        <section
+          id="adminPanelProgress"
+          class="admin-progress-section"
+          aria-labelledby="adminProgressTitle"
+        >
+          <div class="section-heading">
+            <div>
+              <div class="en-sub">PROJECT TIMELINE</div>
+              <h2 id="adminProgressTitle">作品進度</h2>
+            </div>
+          </div>
+          <div class="admin-progress-toolbar">
+            <label class="group-label" for="adminProgressWork">選擇作品</label
+            ><select id="adminProgressWork">
+              <option value="">先載入作品清單</option>
+            </select>
+          </div>
+          <div id="adminProgressPanel">
+            <p class="empty-state">選擇作品以檢視或維護進度。</p>
+          </div>
+        </section>
+      </section>
+      <section
+        id="adminPanelUsers"
+        class="admin-section"
+        role="tabpanel"
+        aria-labelledby="adminTabUsers"
+        hidden
+      >
+        <div class="section-heading">
+          <div>
+            <div class="en-sub">STUDIO ACCOUNTS</div>
+            <h2>使用者管理</h2>
+          </div>
+        </div>
+        <details class="admin-create-user">
+          <summary>建立使用者帳號</summary>
+          <form id="adminUserForm" class="admin-user-form">
+            <div>
+              <label class="group-label" for="newUsername">帳號</label
+              ><input
+                id="newUsername"
+                name="username"
+                minlength="2"
+                maxlength="80"
+                required
+              />
+            </div>
+            <div>
+              <label class="group-label" for="newEmail">電子郵件</label
+              ><input id="newEmail" name="email" type="email" required />
+            </div>
+            <div>
+              <label class="group-label" for="newPassword"
+                >初始密碼（至少 12 字元）</label
+              ><input
+                id="newPassword"
+                name="password"
+                type="password"
+                minlength="12"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+            <div>
+              <label class="group-label" for="newRole">角色</label
+              ><select id="newRole" name="role">
+                <option value="staff">員工</option>
+                <option value="admin">管理員</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">建立帳號</button>
+          </form>
+          <p
+            id="adminUserFeedback"
+            class="form-feedback"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </details>
+        <p id="adminUserStatus" class="loading-state">正在載入使用者…</p>
+        <div class="table-scroll">
+          <table class="compare-table admin-table">
+            <thead>
+              <tr>
+                <th>帳號</th>
+                <th>電子郵件</th>
+                <th>角色</th>
+                <th>狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section
+        id="adminPanelReviews"
+        class="admin-section"
+        role="tabpanel"
+        aria-labelledby="adminTabReviews"
+        hidden
+      >
+        <section class="admin-review-banner" aria-live="polite">
+          <div>
+            <div class="en-sub">REVIEW QUEUE</div>
+            <h2>
+              待審核新增作品
+              <span id="adminReviewCount" class="review-count">—</span>
+            </h2>
+            <p>審核核准只代表資料確認，不會自動公開作品。</p>
+          </div>
+          <button type="button" class="btn-secondary" id="refreshReviews">
+            重新整理
+          </button>
+        </section>
+        <section id="adminReviewList" class="admin-review-list" aria-live="polite">
+          <p class="loading-state">正在載入待審核作品…</p>
+        </section>
+      </section>
+      <section class="admin-notice">
+        <div class="en-sub">SYSTEM CAPABILITY</div>
+        <h2>管理功能說明</h2>
+        <p>目前正式 API 未提供展示資料重設端點，相關操作不會執行。</p>
+        <button
+          id="resetDemoBtn"
+          type="button"
+          class="btn-secondary"
+          disabled
+          aria-describedby="resetUnavailable"
+        >
+          重設展示資料（未提供）</button
+        ><span id="resetUnavailable" class="sr-only"
+          >沒有後端重設功能，因此按鈕停用。</span
+        >
+      </section>
+    </main>
+    <dialog
+      id="adminReviewDialog"
+      class="ref-dialog"
+      aria-labelledby="adminReviewDialogTitle"
+    >
+      <div class="ref-dialog__head">
+        <div>
+          <p class="eyebrow">WORK REVIEW</p>
+          <h2 id="adminReviewDialogTitle">新增作品審核</h2>
+        </div>
+        <button
+          type="button"
+          class="ref-dialog__close"
+          data-close-review
+          aria-label="關閉"
+        >
+          ×
+        </button>
+      </div>
+      <div id="adminReviewDetail" class="review-detail"></div>
+    </dialog>
+    <dialog
+      id="adminCompareDialog"
+      class="ref-dialog"
+      aria-labelledby="adminCompareTitle"
+    >
+      <div class="ref-dialog__head">
+        <div>
+          <p class="eyebrow">PROJECT COMPARISON</p>
+          <h2 id="adminCompareTitle">作品比較</h2>
+        </div>
+        <button
+          type="button"
+          class="ref-dialog__close"
+          data-close-admin-compare
+          aria-label="關閉"
+        >
+          ×
+        </button>
+      </div>
+      <div id="adminCompareContent"></div>
+    </dialog>
+    <script src="main.js"></script>
+  </body>
 </html>
